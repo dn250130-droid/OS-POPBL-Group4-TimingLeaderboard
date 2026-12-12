@@ -2,91 +2,668 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Group 4 - OS Timing & Live Leaderboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTHM 1-Hour Endurance Loop 2026 - OS Timing & Live Leaderboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-        .container { max-width: 1250px; margin: auto; display: grid; grid-template-columns: 1fr 1.9fr; gap: 20px; }
-        .card { background: #1e293b; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        h1, h2 { margin-top: 0; color: #38bdf8; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; vertical-align: top; }
-        th { background: #0284c7; color: white; }
-        .os-box { background: #0f172a; padding: 12px; border-radius: 8px; border-left: 4px solid #22c55e; margin-top: 15px; font-size: 14px; }
-        input, button { padding: 10px; border-radius: 5px; border: none; margin-top: 10px; }
-        button { background: #22c55e; color: #0f172a; font-weight: bold; cursor: pointer; }
-        #reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
-        #scanStatus {
-            margin-top: 10px;
-            padding: 8px 12px;
-            border-radius: 6px;
-            background: #0f172a;
-            color: #94a3b8;
-            font-weight: bold;
-            font-size: 13px;
+        :root {
+            --bg-main: #040814;
+            --bg-surface: rgba(13, 21, 38, 0.85);
+            --border-subtle: rgba(56, 189, 248, 0.18);
+            --accent-cyan: #38bdf8;
+            --accent-pink: #f472b6;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --text-primary: #f8fafc;
+            --text-muted: #94a3b8;
         }
+
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-main);
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+                radial-gradient(circle at 88% 85%, rgba(244, 114, 182, 0.10) 0%, transparent 45%);
+            background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Hero Banner */
+        .hero-header {
+            max-width: 1400px;
+            margin: 0 auto 20px auto;
+            padding: 18px 26px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(13, 21, 38, 0.96), rgba(23, 37, 66, 0.88));
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-header::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #38bdf8, #10b981, #f472b6);
+        }
+
+        .hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+        .uthm-badge {
+            background: #ffffff;
+            padding: 8px 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+        }
+        .uthm-badge img { height: 46px; width: auto; display: block; object-fit: contain; }
+
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.14);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.38);
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .live-dot {
+            width: 8px; height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.75; }
+            50% { transform: scale(1.3); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.75; }
+        }
+
+        .hero-header h1 {
+            margin: 8px 0 0 0;
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffffff 30%, #7dd3fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-subtitle { color: var(--text-muted); font-size: 13px; margin: 4px 0 0 0; }
+
+        /* Quick Telemetry Strip */
+        .kpi-strip {
+            max-width: 1400px;
+            margin: 0 auto 20px auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+        @media (max-width: 900px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+
+        .kpi-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+        }
+        .kpi-info span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 4px; }
+        .kpi-info strong { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 800; color: #f8fafc; }
+        .kpi-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.25); }
+
+        /* Main Layout */
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1fr 2.05fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 980px) {
+            .container { grid-template-columns: 1fr; }
+            body { padding: 12px; }
+            .hero-header h1 { font-size: 20px; }
+            .uthm-badge img { height: 38px; }
+        }
+
+        .card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 22px;
+            border-radius: 18px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            margin-bottom: 20px;
+        }
+
+        h2 { margin-top: 0; font-size: 17px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+        .header-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .header-bar h2 { margin: 0; }
+
+        /* Race Control Strip */
+        .race-control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(2, 6, 23, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            padding: 12px 15px;
+            border-radius: 13px;
+            margin-bottom: 14px;
+        }
+        .state-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 5px 11px;
+            border-radius: 8px;
+            letter-spacing: 0.6px;
+        }
+        .state-STANDBY { background: rgba(250, 204, 21, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.45); }
+        .state-RUNNING { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); }
+        .state-PAUSED  { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); }
+        .state-FINISHED { background: rgba(244, 63, 94, 0.22); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.5); }
+
+        /* Category Filter Tabs */
+        .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+        .tab-btn { background: rgba(15, 23, 42, 0.9); color: #94a3b8; border: 1px solid #1e293b; padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+        .tab-btn.active { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border-color: rgba(56, 189, 248, 0.5); }
+        .tab-btn.active-women { background: rgba(244, 114, 182, 0.18); color: #f472b6; border-color: rgba(244, 114, 182, 0.5); }
+
+        .cat-banner { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin: 12px 0 6px 0; }
+        .cat-men { background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(14, 165, 233, 0.05)); border-left: 4px solid #38bdf8; color: #7dd3fc; }
+        .cat-women { background: linear-gradient(90deg, rgba(244, 114, 182, 0.22), rgba(244, 114, 182, 0.05)); border-left: 4px solid #f472b6; color: #f9a8d4; margin-top: 22px; }
+
+        .cat-tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; margin-left: 6px; vertical-align: middle; }
+        .tag-men { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+        .tag-women { background: rgba(244, 114, 182, 0.18); color: #f472b6; border: 1px solid rgba(244, 114, 182, 0.35); }
+
+        /* Scanner Viewfinder */
+        .scanner-frame { border-radius: 14px; padding: 4px; background: linear-gradient(135deg, rgba(56, 189, 248, 0.4), rgba(244, 114, 182, 0.25)); }
+        #reader { width: 100%; border-radius: 11px; overflow: hidden; background: #020617; border: none !important; }
+        #reader button, #reader select { background: #1e293b !important; color: #f8fafc !important; border: 1px solid #334155 !important; padding: 8px 13px !important; border-radius: 8px !important; font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 13px !important; font-weight: 600 !important; margin: 6px 4px !important; cursor: pointer; }
+
+        #scanStatus { margin-top: 12px; padding: 11px 14px; border-radius: 10px; background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(148, 163, 184, 0.18); color: var(--text-muted); font-weight: 600; font-size: 13px; transition: all 0.2s ease; }
+
+        /* Inputs & Buttons */
+        .control-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        input[type="text"], select.cat-select { padding: 10px 13px; border-radius: 10px; border: 1px solid #283548; background: #070d1c; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; outline: none; }
+        input[type="text"] { flex: 1; min-width: 150px; }
+        input[type="text"]:focus, select.cat-select:focus { border-color: var(--accent-cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
+
+        button { padding: 10px 15px; border-radius: 10px; border: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; transition: transform 0.14s ease, filter 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        button:hover { transform: translateY(-1px); filter: brightness(1.06); }
+        button:active { transform: translateY(0); }
+
+        .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
+        .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; }
+        .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #040814; }
+        .reset-btn { background: linear-gradient(135deg, #f43f5e, #e11d48); color: white; padding: 8px 14px; }
+        .sound-btn { background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); padding: 7px 12px; font-size: 12px; }
+
+        /* OS Kernel Monitor */
+        .os-box { background: rgba(2, 6, 23, 0.8); padding: 15px; border-radius: 14px; border: 1px solid rgba(16, 185, 129, 0.24); margin-top: 16px; }
+        .os-box-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #34d399; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .buffer-bar-bg { width: 100%; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+        .buffer-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #38bdf8); border-radius: 999px; transition: width 0.3s ease; }
+        .os-metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .metric-tile { background: rgba(15, 23, 42, 0.92); padding: 10px 12px; border-radius: 10px; border: 1px solid #1e293b; }
+        .metric-label { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 3px; }
+        .metric-val { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800; color: #f8fafc; }
+
+        /* Digital Countdown Timer */
+        .timer-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .timer-display { font-family: 'JetBrains Mono', monospace; background: #020617; border: 1px solid rgba(250, 204, 21, 0.45); color: #facc15; padding: 6px 15px; border-radius: 10px; font-size: 22px; font-weight: 800; letter-spacing: 1px; text-shadow: 0 0 12px rgba(250, 204, 21, 0.35); }
+
+        /* Leaderboard Table */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 14px; }
+        th { background: rgba(15, 23, 42, 0.95); color: #94a3b8; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; padding: 10px 12px; text-align: left; border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; }
+        th:first-child { border-radius: 9px 0 0 9px; }
+        th:last-child { border-radius: 0 9px 9px 0; }
+        tbody tr { background: rgba(15, 23, 42, 0.78); transition: background 0.25s ease; }
+        tbody tr:hover { background: rgba(30, 41, 59, 0.95); }
+        tbody tr.row-highlight { animation: rowFlash 1.2s ease-out; }
+        @keyframes rowFlash { 0% { background: rgba(16, 185, 129, 0.35); } 100% { background: rgba(15, 23, 42, 0.78); } }
+        td { padding: 11px 12px; vertical-align: middle; border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; }
+        td:first-child { border-left: 1px solid #1e293b; border-radius: 9px 0 0 9px; }
+        td:last-child { border-right: 1px solid #1e293b; border-radius: 0 9px 9px 0; }
+
+        .rank-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; padding: 4px 8px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 13px; background: #1e293b; color: #cbd5e1; }
+        .rank-1 { background: rgba(250, 204, 21, 0.22); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.55); }
+        .rank-2 { background: rgba(226, 232, 240, 0.22); color: #f8fafc; border: 1px solid rgba(226, 232, 240, 0.5); }
+        .rank-3 { background: rgba(217, 119, 6, 0.24); color: #fdba74; border: 1px solid rgba(217, 119, 6, 0.5); }
+
+        .mono-time { font-family: 'JetBrains Mono', monospace; }
         .loop-badge {
             display: inline-block;
-            background: #334155;
-            color: #e2e8f0;
-            padding: 3px 8px;
-            border-radius: 4px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            color: #bae6fd;
+            padding: 4px 8px;
+            border-radius: 6px;
             margin: 2px 4px 2px 0;
-            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            line-height: 1.35;
+        }
+        .loop-clock-sub {
+            display: block;
+            font-size: 10px;
+            color: #7dd3fc;
+            opacity: 0.9;
+        }
+
+        /* =========================================================
+           OFFICIAL RACE BIB DESIGN
+           ========================================================= */
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .race-bib {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            border: 2px solid #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+        }
+
+        .race-bib.bib-men .bib-top,
+        .race-bib.bib-men .bib-bottom {
+            background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #0369a1 100%);
+            color: #ffffff;
+        }
+
+        .race-bib.bib-women .bib-top,
+        .race-bib.bib-women .bib-bottom {
+            background: linear-gradient(135deg, #831843 0%, #db2777 55%, #be185d 100%);
+            color: #ffffff;
+        }
+
+        .bib-top {
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            position: relative;
+        }
+
+        .bib-top::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+            background-size: 10px 10px;
+            pointer-events: none;
+        }
+
+        .bib-logo-box {
+            background: #ffffff;
+            border-radius: 7px;
+            padding: 4px 7px;
+            height: 36px;
+            min-width: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            z-index: 1;
+        }
+        .bib-logo-box img { max-height: 28px; max-width: 64px; width: auto; object-fit: contain; }
+        .ftk-fallback { font-weight: 900; font-size: 12px; color: #0c4a6e; letter-spacing: 0.5px; line-height: 1; text-align: center; }
+        .ftk-fallback small { display: block; font-size: 7px; font-weight: 800; color: #0284c7; }
+
+        .bib-event-title { text-align: center; z-index: 1; flex: 1; }
+        .bib-event-title .ev-main { font-size: 11px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; line-height: 1.25; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+
+        .bib-center { background: #ffffff; padding: 14px 12px 10px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .bib-qr-wrap { padding: 6px; background: #ffffff; border: 2px solid #e2e8f0; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .bib-runner-id { margin-top: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; font-weight: 900; letter-spacing: 1.5px; color: #0f172a; line-height: 1; }
+
+        .bib-bottom { padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 9px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
+        .bib-cat-pill { background: rgba(255, 255, 255, 0.22); padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.45); }
+
+        .qr-remove-btn { position: absolute; top: 4px; right: 4px; background: rgba(15, 23, 42, 0.75); color: #ffffff; padding: 2px 6px; font-size: 11px; border-radius: 5px; z-index: 10; }
+        .qr-remove-btn:hover { background: #e11d48; transform: none; }
+
+        .empty-qr-hint { grid-column: 1 / -1; text-align: center; color: var(--text-muted); font-size: 13px; padding: 22px; border: 1px dashed #334155; border-radius: 12px; background: rgba(2, 6, 23, 0.4); }
+
+        @media print {
+            body { background: white !important; color: black !important; padding: 0; }
+            .no-print { display: none !important; }
+            .container { display: block; }
+            .card { box-shadow: none; background: white; border: none; padding: 0; }
+            .qr-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+            .race-bib { box-shadow: none; border: 1.5px solid #94a3b8; page-break-inside: avoid; }
         }
     </style>
 </head>
 <body>
 
-<h1 style="text-align:center;">🏃‍♂️ 1-Hour Loop Run: Timing & Live Leaderboard</h1>
+<div class="hero-header no-print">
+    <div>
+        <span class="live-pill"><span class="live-dot"></span> UTHM 1-Hour Endurance Loop 2026 • Real-Time OS</span>
+        <h1>🏃‍♂️ UTHM 1-Hour Endurance Loop 2026: Live Leaderboard</h1>
+        <p class="hero-subtitle">Men Open & Women Open Division • Real-Time Wall-Clock & Split Telemetry</p>
+    </div>
+
+    <div class="hero-actions">
+        <button class="btn-cyan" onclick="openMarshalQRModal()" style="padding:10px 15px;">📱 Link Marshal</button>
+        <div class="uthm-badge">
+            <img src="/uthm-logo" alt="UTHM Logo">
+        </div>
+    </div>
+</div>
+
+<!-- BARIS RINGKASAN STATISTIK LANGSUNG -->
+<div class="kpi-strip no-print">
+    <div class="kpi-card">
+        <div class="kpi-info">
+            <span>Flag-Off / Live Clock</span>
+            <strong id="kpiClock" style="font-size:15px; color:#facc15;">--:--:-- • --:--:--</strong>
+        </div>
+        <div class="kpi-icon">🕒</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-info">
+            <span>Men / Women Runners</span>
+            <strong id="kpiRunners" style="font-size:17px;">0 M • 0 W</strong>
+        </div>
+        <div class="kpi-icon">👟</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-info">
+            <span>Total Laps Logged</span>
+            <strong id="kpiLaps" style="color:#38bdf8;">0</strong>
+        </div>
+        <div class="kpi-icon">🔄</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-info">
+            <span>Fastest Loop Split</span>
+            <strong id="kpiFastest" style="color:#34d399;">--:--.--</strong>
+        </div>
+        <div class="kpi-icon">⚡</div>
+    </div>
+</div>
 
 <div class="container">
     <!-- KIRI: Fast QR Scanner & OS Monitor -->
-    <div class="card">
-        <h2>📷 QR Checkpoint Scanner</h2>
-        <div id="reader"></div>
-        <div id="scanStatus">Status: Ready to scan QR code...</div>
+    <div class="no-print">
+        <div class="card">
+            <div class="header-bar">
+                <h2>📷 QR Checkpoint Scanner</h2>
+                <button class="sound-btn" onclick="playSuccessBeep()">🔊 Test Sound</button>
+            </div>
+            <div class="scanner-frame">
+                <div id="reader"></div>
+            </div>
+            <div id="scanStatus">Status: STANDBY — Tekan START / FLAG-OFF sebelum mula mengimbas...</div>
 
-        <div style="margin-top:10px;">
-            <input type="text" id="manualId" placeholder="Taip ID Runner (cth: RUNNER-1)">
-            <button onclick="sendScan(document.getElementById('manualId').value)">Scan Manual</button>
-            <button style="background:#f59e0b;" onclick="simulateBurst()">Simulasi 10 Scan</button>
-        </div>
+            <div class="control-row">
+                <input type="text" id="manualId" placeholder="Cth: MO-001 atau WO-001" onkeydown="if(event.key==='Enter') submitManualScan()">
+                <button class="btn-primary" onclick="submitManualScan()">Scan Manual</button>
+                <button class="btn-amber" onclick="simulateBurst()">⚡ Simulasi 10</button>
+            </div>
 
-        <div class="os-box">
-            <strong>⚙️ OS I/O Kernel Monitor</strong><br><br>
-            I/O Buffer Load: <span id="bufLoad">0 / 100</span><br>
-            Interrupts (IRQs): <span id="irqCount">0</span><br>
-            Spooled Records: <span id="spoolCount">0</span><br>
-            Duplicates Ignored: <span id="dupCount">0</span>
+            <div class="os-box">
+                <div class="os-box-title">
+                    <span>⚙️ OS I/O Kernel Monitor</span>
+                    <span id="bufPercent" style="font-family:'JetBrains Mono', monospace;">0%</span>
+                </div>
+                <div class="buffer-bar-bg">
+                    <div id="bufBarFill" class="buffer-bar-fill"></div>
+                </div>
+                <div class="os-metrics-grid">
+                    <div class="metric-tile">
+                        <span class="metric-label">I/O Buffer Load</span>
+                        <span class="metric-val" id="bufLoad">0 / 100</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="metric-label">Interrupts (IRQs)</span>
+                        <span class="metric-val" id="irqCount" style="color:#38bdf8;">0</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="metric-label">Spooled Records</span>
+                        <span class="metric-val" id="spoolCount" style="color:#34d399;">0</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="metric-label">Duplicates Ignored</span>
+                        <span class="metric-val" id="dupCount" style="color:#fbbf24;">0</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- KANAN: Live Leaderboard -->
-    <div class="card">
-        <h2>🏆 Live Leaderboard <span id="timer" style="float:right; color:#facc15;">60:00</span></h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Rank</th>
-                    <th>Runner ID</th>
-                    <th>Loops</th>
-                    <th>Last Loop Time</th>
-                    <th>Time For Each Loop</th>
-                    <th>Total Time</th>
-                </tr>
-            </thead>
-            <tbody id="leaderboardBody">
-                <tr><td colspan="6" style="text-align:center;">Menunggu imbasan QR pertama...</td></tr>
-            </tbody>
-        </table>
+    <!-- KANAN: Live Leaderboard & Built-in Race Bib Generator -->
+    <div>
+        <div class="card no-print">
+            <div class="header-bar">
+                <h2>🏆 Live Leaderboard</h2>
+                <div class="timer-group">
+                    <span id="raceStateBadge" class="state-pill state-STANDBY">STANDBY</span>
+                    <span id="timer" class="timer-display">60:00</span>
+                </div>
+            </div>
+
+            <!-- BAR KAWALAN FLAG-OFF / PAUSE / RESET -->
+            <div class="race-control-bar">
+                <div style="font-size:12px; color:#cbd5e1;">
+                    <strong>Flag-Off Time:</strong> <span id="flagOffDisplay" style="font-family:'JetBrains Mono', monospace; color:#38bdf8;">Belum Dilepaskan</span>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button id="btnStartRace" class="btn-primary" onclick="startRace()">🚩 START / FLAG-OFF</button>
+                    <button id="btnPauseRace" class="btn-amber" onclick="pauseRace()">⏸️ PAUSE</button>
+                    <button class="reset-btn" onclick="resetRace()">🔄 RESET</button>
+                </div>
+            </div>
+
+            <!-- TAB PENAPIS KATEGORI -->
+            <div class="tab-bar">
+                <button class="tab-btn active" id="tab-split" onclick="setViewMode('split')">📊 Split View (Men & Women)</button>
+                <button class="tab-btn" id="tab-men" onclick="setViewMode('men')">🔵 Men Open Only</button>
+                <button class="tab-btn" id="tab-women" onclick="setViewMode('women')">🩷 Women Open Only</button>
+                <button class="tab-btn" id="tab-all" onclick="setViewMode('all')">🌐 Overall Combined</button>
+            </div>
+
+            <div id="leaderboardContainer">
+                <div style="text-align:center; color:#94a3b8; padding:26px;">Tekan <strong>🚩 START / FLAG-OFF</strong> untuk memulakan perlumbaan 1 jam...</div>
+            </div>
+        </div>
+
+        <!-- PENJANA RACE BIB TERBINA DALAM -->
+        <div class="card">
+            <h2 class="no-print">🎫 Official Race Bib Generator</h2>
+            <div class="control-row no-print">
+                <select id="qrCategorySelect" class="cat-select">
+                    <option value="MO">🔵 Men Open (Biru)</option>
+                    <option value="WO">🩷 Women Open (Pink)</option>
+                </select>
+                <input type="text" id="customQrInput" placeholder="No. Bib (cth: 001 atau 00235)" onkeydown="if(event.key==='Enter') addCustomQR()">
+                <button class="btn-primary" onclick="addCustomQR()">+ Jana Race Bib</button>
+                <button class="btn-cyan" onclick="window.print()">🖨️ Print / Save PDF</button>
+            </div>
+            <div id="qrContainer" class="qr-grid">
+                <div id="emptyQrHint" class="empty-qr-hint no-print">Pilih kategori (Biru: Men / Pink: Women), taip nombor bib di atas dan tekan Enter untuk menjana Race Bib.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL QR LINK UNTUK TELEFON MARSHAL -->
+<div id="marshalModal" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.88); backdrop-filter:blur(6px); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#131c31; border:2px solid #38bdf8; border-radius:18px; padding:26px; max-width:390px; width:100%; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.7);">
+        <h2 style="justify-content:center; color:#38bdf8; margin-bottom:6px; font-size:19px;">📱 Akses Kamera Marshal</h2>
+        <p style="font-size:13px; color:#94a3b8; margin-top:0;">Imbas kod QR ini menggunakan kamera telefon untuk terus membuka pengimbas HTTPS:</p>
+        <div id="marshalLinkQr" style="background:#ffffff; padding:14px; border-radius:14px; display:inline-block; margin:10px auto; box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
+        <div id="marshalUrlText" style="font-family:'JetBrains Mono', monospace; font-size:11px; color:#34d399; word-break:break-all; background:#070d1c; padding:9px; border-radius:8px; margin-top:10px; border:1px solid #1e293b;"></div>
+        <div style="display:flex; gap:8px; justify-content:center; margin-top:16px;">
+            <button class="btn-primary" onclick="copyMarshalUrl()">📋 Copy Link</button>
+            <button class="reset-btn" onclick="document.getElementById('marshalModal').style.display='none'">Tutup</button>
+        </div>
     </div>
 </div>
 
 <script>
-    // Elak kamera menghantar spam IRQ yang sama dalam masa 2 saat
-    const recentCameraScans = {};
+    let recentCameraScans = {};
     const CAMERA_COOLDOWN_MS = 2000;
+    let audioCtx = null;
+    let currentMarshalUrl = window.location.origin;
+    let previousLoopCounts = {};
+    let currentViewMode = 'split';
+    let lastLeaderboardData = null;
+
+    function detectCategory(runnerId) {
+        const upper = runnerId.toUpperCase();
+        if (upper.startsWith('WO-') || upper.startsWith('W-') || upper.includes('WOMEN') || upper.includes('(W)')) {
+            return 'WOMEN';
+        }
+        return 'MEN';
+    }
+
+    function setViewMode(mode) {
+        currentViewMode = mode;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active', 'active-women');
+        });
+        const activeBtn = document.getElementById('tab-' + mode);
+        if (activeBtn) {
+            activeBtn.classList.add(mode === 'women' ? 'active-women' : 'active');
+        }
+        if (lastLeaderboardData) {
+            updateDashboardUI(lastLeaderboardData);
+        }
+    }
+
+    function playSuccessBeep() {
+        try {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const now = audioCtx.currentTime;
+            const freqs = [880, 1320];
+            freqs.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + i * 0.08);
+
+                gain.gain.setValueAtTime(0.4, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.12);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now + i * 0.08);
+                osc.stop(now + i * 0.08 + 0.12);
+            });
+
+            if (navigator.vibrate) {
+                navigator.vibrate(100);
+            }
+        } catch (e) {
+            console.log("Audio beep skipped:", e);
+        }
+    }
+
+    function startRace() {
+        fetch('/race/start', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                playSuccessBeep();
+                const statusBox = document.getElementById('scanStatus');
+                statusBox.style.color = '#34d399';
+                statusBox.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+                statusBox.innerText = `🚩 FLAG-OFF pada ${data.flag_off_clock}! Sedia menerima imbasan QR...`;
+                triggerFastRefresh();
+            });
+    }
+
+    function pauseRace() {
+        fetch('/race/pause', { method: 'POST' })
+            .then(res => res.json())
+            .then(() => {
+                const statusBox = document.getElementById('scanStatus');
+                statusBox.style.color = '#fbbf24';
+                statusBox.style.borderColor = 'rgba(245, 158, 11, 0.5)';
+                statusBox.innerText = `⏸️ Perlumbaan DIJEDA (PAUSED). Tekan START / RESUME untuk sambung.`;
+                triggerFastRefresh();
+            });
+    }
+
+    function openMarshalQRModal() {
+        const params = new URLSearchParams(window.location.search);
+        const passedUrl = params.get('marshal_url');
+        if (passedUrl) {
+            currentMarshalUrl = passedUrl;
+        } else if (window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') {
+            currentMarshalUrl = window.location.origin;
+        }
+
+        const qrBox = document.getElementById('marshalLinkQr');
+        qrBox.innerHTML = '';
+        new QRCode(qrBox, {
+            text: currentMarshalUrl,
+            width: 200,
+            height: 200
+        });
+
+        document.getElementById('marshalUrlText').innerText = currentMarshalUrl;
+        document.getElementById('marshalModal').style.display = 'flex';
+    }
+
+    function copyMarshalUrl() {
+        navigator.clipboard.writeText(currentMarshalUrl);
+        alert("Link Marshal berjaya disalin:\n" + currentMarshalUrl);
+    }
 
     function triggerFastRefresh() {
         fetch('/api/leaderboard')
@@ -94,39 +671,77 @@
             .then(updateDashboardUI);
     }
 
+    function submitManualScan() {
+        const input = document.getElementById('manualId');
+        const val = input.value.trim();
+        if (!val) return;
+        sendScan(val, false);
+        input.value = '';
+    }
+
     function sendScan(runnerId, fromCamera = false) {
         if (!runnerId) return;
-        const cleanId = runnerId.trim();
+        const cleanId = runnerId.trim().toUpperCase();
 
         if (fromCamera) {
             const now = Date.now();
             if (recentCameraScans[cleanId] && (now - recentCameraScans[cleanId] < CAMERA_COOLDOWN_MS)) {
-                return; // Abaikan bacaan frame berulang yang terlalu rapat
+                return;
             }
             recentCameraScans[cleanId] = now;
         }
 
+        const cat = detectCategory(cleanId);
         const statusBox = document.getElementById('scanStatus');
-        statusBox.style.color = '#22c55e';
-        statusBox.innerText = `⚡ IRQ Sent: ${cleanId} detected!`;
 
         fetch('/scan', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ runner_id: cleanId })
-        }).then(() => {
-            // Kemas kini jadual serta-merta tanpa tunggu 1 saat
+        })
+        .then(res => res.json())
+        .then(resData => {
+            if (resData.status === 'ok') {
+                playSuccessBeep();
+                statusBox.style.color = cat === 'WOMEN' ? '#f472b6' : '#34d399';
+                statusBox.style.borderColor = cat === 'WOMEN' ? 'rgba(244, 114, 182, 0.5)' : 'rgba(16, 185, 129, 0.5)';
+                statusBox.innerText = `⚡ IRQ Recorded: ${cleanId} (${cat === 'WOMEN' ? 'Women Open' : 'Men Open'})`;
+            } else if (resData.reason === 'RACE_STANDBY') {
+                statusBox.style.color = '#facc15';
+                statusBox.style.borderColor = 'rgba(250, 204, 21, 0.5)';
+                statusBox.innerText = `⚠️ Ditolak (${cleanId}): Sila tekan START / FLAG-OFF dahulu!`;
+            } else if (resData.reason === 'RACE_FINISHED') {
+                statusBox.style.color = '#fda4af';
+                statusBox.style.borderColor = 'rgba(244, 63, 94, 0.5)';
+                statusBox.innerText = `🛑 Masa 60 Minit Tamat! Imbasan lewat ${cleanId} tidak dikira.`;
+            }
             setTimeout(triggerFastRefresh, 80);
         });
     }
 
+    function resetRace() {
+        if (!confirm("Reset timer kembali ke 60:00 (STANDBY) dan kosongkan semua rekod larian?")) return;
+
+        fetch('/reset', { method: 'POST' })
+            .then(res => res.json())
+            .then(() => {
+                recentCameraScans = {};
+                previousLoopCounts = {};
+                const statusBox = document.getElementById('scanStatus');
+                statusBox.style.color = '#38bdf8';
+                statusBox.style.borderColor = 'rgba(56, 189, 248, 0.45)';
+                statusBox.innerText = "🔄 Sistem di-reset ke STANDBY (60:00). Tekan START / FLAG-OFF untuk mula.";
+                triggerFastRefresh();
+            });
+    }
+
     function simulateBurst() {
-        for (let i = 1; i <= 10; i++) {
-            sendScan("RUNNER-" + i, false);
+        for (let i = 1; i <= 5; i++) {
+            sendScan("MO-00" + i, false);
+            sendScan("WO-00" + i, false);
         }
     }
 
-    // Konfigurasi Pengimbas Kamera Laju (25 FPS + Hardware BarcodeDetector)
     const scanner = new Html5QrcodeScanner("reader", {
         fps: 25,
         qrbox: { width: 240, height: 240 },
@@ -141,8 +756,110 @@
         sendScan(decodedText, true);
     });
 
+    function parseSplitToSeconds(splitStr) {
+        const parts = splitStr.split(':');
+        if (parts.length !== 2) return Infinity;
+        return parseInt(parts[0], 10) * 60 + parseFloat(parts[1]);
+    }
+
+    function buildTableHTML(runners, showCategoryBadge = false, emptyMsg = "Tiada peserta dalam kategori ini lagi...") {
+        if (runners.length === 0) {
+            return `<div style="text-align:center; color:#64748b; padding:18px; background:rgba(15,23,42,0.45); border-radius:10px; font-size:13px;">${emptyMsg}</div>`;
+        }
+
+        const rows = runners.map((r, idx) => {
+            const isUpdated = previousLoopCounts[r.id] !== undefined && previousLoopCounts[r.id] !== r.loops;
+            const isNew = previousLoopCounts[r.id] === undefined;
+            const cat = detectCategory(r.id);
+
+            const splitBadges = r.loop_history
+                .map(item => `
+                    <span class="loop-badge">
+                        <strong>L${item.loop}: ${item.split}</strong>
+                        <span class="loop-clock-sub">${item.start_clock} → ${item.end_clock}</span>
+                    </span>
+                `)
+                .join('');
+
+            let rankDisplay = `#${idx + 1}`;
+            let rankClass = 'rank-pill';
+            if (idx === 0) { rankDisplay = '🥇 1'; rankClass += ' rank-1'; }
+            else if (idx === 1) { rankDisplay = '🥈 2'; rankClass += ' rank-2'; }
+            else if (idx === 2) { rankDisplay = '🥉 3'; rankClass += ' rank-3'; }
+
+            const catBadge = showCategoryBadge
+                ? `<span class="cat-tag ${cat === 'WOMEN' ? 'tag-women' : 'tag-men'}">${cat === 'WOMEN' ? 'WOMEN' : 'MEN'}</span>`
+                : '';
+
+            return `
+                <tr class="${(isUpdated || isNew) ? 'row-highlight' : ''}">
+                    <td><span class="${rankClass}">${rankDisplay}</span></td>
+                    <td><strong style="font-size:15px;">${r.id}</strong>${catBadge}</td>
+                    <td><strong style="font-size:16px; color:#f8fafc;">${r.loops}</strong></td>
+                    <td class="mono-time" style="color:#38bdf8;"><strong>${r.latest_loop_time}</strong></td>
+                    <td>${splitBadges}</td>
+                    <td class="mono-time"><strong>${r.total_time_formatted}</strong></td>
+                </tr>
+            `;
+        }).join('');
+
+        return `
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Bib / Runner ID</th>
+                            <th>Loops</th>
+                            <th>Last Loop</th>
+                            <th>Loop Duration & Real-Time Clock Trace</th>
+                            <th>Total Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>
+        `;
+    }
+
     function updateDashboardUI(data) {
+        lastLeaderboardData = data;
+
+        // Status Perlumbaan & Jam Dinding
+        const stateBadge = document.getElementById('raceStateBadge');
+        stateBadge.innerText = data.race_state;
+        stateBadge.className = 'state-pill state-' + data.race_state;
+
+        const btnStart = document.getElementById('btnStartRace');
+        const btnPause = document.getElementById('btnPauseRace');
+        if (data.race_state === 'STANDBY') {
+            btnStart.innerText = '🚩 START / FLAG-OFF';
+            btnStart.disabled = false;
+            btnPause.disabled = true;
+        } else if (data.race_state === 'RUNNING') {
+            btnStart.innerText = '✅ RUNNING';
+            btnStart.disabled = true;
+            btnPause.disabled = false;
+        } else if (data.race_state === 'PAUSED') {
+            btnStart.innerText = '▶️ RESUME';
+            btnStart.disabled = false;
+            btnPause.disabled = true;
+        } else {
+            btnStart.innerText = '🏁 FINISHED';
+            btnStart.disabled = true;
+            btnPause.disabled = true;
+        }
+
+        document.getElementById('flagOffDisplay').innerText =
+            data.flag_off_clock === '--:--:--' ? 'Belum Dilepaskan' : data.flag_off_clock;
+        document.getElementById('kpiClock').innerText =
+            `${data.flag_off_clock} • ${data.current_clock}`;
+
         document.getElementById('bufLoad').innerText = `${data.buffer_usage} / ${data.buffer_capacity}`;
+        const pct = Math.min(100, Math.round((data.buffer_usage / data.buffer_capacity) * 100));
+        document.getElementById('bufPercent').innerText = `${pct}%`;
+        document.getElementById('bufBarFill').style.width = `${pct}%`;
+
         document.getElementById('irqCount').innerText = data.telemetry.interrupts_received;
         document.getElementById('spoolCount').innerText = data.telemetry.records_spooled;
         document.getElementById('dupCount').innerText = data.telemetry.duplicates_ignored;
@@ -151,28 +868,167 @@
         let secs = data.remaining_seconds % 60;
         document.getElementById('timer').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 
-        const tbody = document.getElementById('leaderboardBody');
-        if (data.leaderboard.length === 0) return;
+        const menRunners = data.leaderboard.filter(r => detectCategory(r.id) === 'MEN');
+        const womenRunners = data.leaderboard.filter(r => detectCategory(r.id) === 'WOMEN');
 
-        tbody.innerHTML = data.leaderboard.map((r, idx) => {
-            const splitBadges = r.loop_history
-                .map(item => `<span class="loop-badge">L${item.loop}: ${item.split}</span>`)
-                .join('');
+        document.getElementById('kpiRunners').innerText = `${menRunners.length} M • ${womenRunners.length} W`;
 
-            return `
-                <tr>
-                    <td><strong>#${idx + 1}</strong></td>
-                    <td><strong>${r.id}</strong></td>
-                    <td>${r.loops}</td>
-                    <td style="color:#38bdf8;"><strong>${r.latest_loop_time}</strong></td>
-                    <td>${splitBadges}</td>
-                    <td><strong>${r.total_time_formatted}</strong></td>
-                </tr>
+        let totalLaps = 0;
+        let fastestSplitStr = '--:--.--';
+        let fastestVal = Infinity;
+
+        data.leaderboard.forEach(r => {
+            totalLaps += r.loops;
+            r.loop_history.forEach(h => {
+                const sec = parseSplitToSeconds(h.split);
+                if (sec > 0 && sec < fastestVal) {
+                    fastestVal = sec;
+                    fastestSplitStr = h.split;
+                }
+            });
+        });
+
+        document.getElementById('kpiLaps').innerText = totalLaps;
+        document.getElementById('kpiFastest').innerText = fastestSplitStr;
+
+        const container = document.getElementById('leaderboardContainer');
+        if (data.leaderboard.length === 0) {
+            if (data.race_state === 'STANDBY') {
+                container.innerHTML = '<div style="text-align:center; color:#facc15; padding:26px;">Tekan <strong>🚩 START / FLAG-OFF</strong> untuk memulakan perlumbaan 1 jam...</div>';
+            } else {
+                container.innerHTML = `<div style="text-align:center; color:#34d399; padding:26px;">Perlumbaan bermula pada <strong>${data.flag_off_clock}</strong> • Menunggu pelari melengkapkan Loop 1...</div>`;
+            }
+        } else if (currentViewMode === 'split') {
+            container.innerHTML = `
+                <div class="cat-banner cat-men">
+                    <span>🔵 Men Open Division (1-Hour Loop)</span>
+                    <span>${menRunners.length} Runners</span>
+                </div>
+                ${buildTableHTML(menRunners, false, "Menunggu pelari Men Open (MO)...")}
+
+                <div class="cat-banner cat-women">
+                    <span>🩷 Women Open Division (1-Hour Loop)</span>
+                    <span>${womenRunners.length} Runners</span>
+                </div>
+                ${buildTableHTML(womenRunners, false, "Menunggu pelari Women Open (WO)...")}
             `;
-        }).join('');
+        } else if (currentViewMode === 'men') {
+            container.innerHTML = `
+                <div class="cat-banner cat-men">
+                    <span>🔵 Men Open Division (1-Hour Loop)</span>
+                    <span>${menRunners.length} Runners</span>
+                </div>
+                ${buildTableHTML(menRunners, false, "Menunggu pelari Men Open (MO)...")}
+            `;
+        } else if (currentViewMode === 'women') {
+            container.innerHTML = `
+                <div class="cat-banner cat-women">
+                    <span>🩷 Women Open Division (1-Hour Loop)</span>
+                    <span>${womenRunners.length} Runners</span>
+                </div>
+                ${buildTableHTML(womenRunners, false, "Menunggu pelari Women Open (WO)...")}
+            `;
+        } else {
+            container.innerHTML = buildTableHTML(data.leaderboard, true);
+        }
+
+        data.leaderboard.forEach(r => {
+            previousLoopCounts[r.id] = r.loops;
+        });
     }
 
-    // Auto-refresh latar belakang setiap 500ms
+    function createQRCard(runnerId, categoryCode) {
+        const hint = document.getElementById('emptyQrHint');
+        if (hint) hint.remove();
+
+        const isWomen = categoryCode === 'WO';
+        const container = document.getElementById('qrContainer');
+
+        const bib = document.createElement('div');
+        bib.className = 'race-bib ' + (isWomen ? 'bib-women' : 'bib-men');
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'qr-remove-btn no-print';
+        removeBtn.innerHTML = '✕';
+        removeBtn.title = 'Padam Bib ini';
+        removeBtn.onclick = () => bib.remove();
+        bib.appendChild(removeBtn);
+
+        const bibTop = document.createElement('div');
+        bibTop.className = 'bib-top';
+        bibTop.innerHTML = `
+            <div class="bib-logo-box">
+                <img src="/ftk-logo" alt="FTK" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <span class="ftk-fallback" style="display:none;">FTK<small>UTHM</small></span>
+            </div>
+            <div class="bib-event-title">
+                <div class="ev-main">UTHM 1-HOUR<br>ENDURANCE LOOP 2026</div>
+            </div>
+            <div class="bib-logo-box">
+                <img src="/uthm-logo" alt="UTHM">
+            </div>
+        `;
+        bib.appendChild(bibTop);
+
+        const bibCenter = document.createElement('div');
+        bibCenter.className = 'bib-center';
+
+        const qrWrap = document.createElement('div');
+        qrWrap.className = 'bib-qr-wrap';
+        bibCenter.appendChild(qrWrap);
+
+        const idLabel = document.createElement('div');
+        idLabel.className = 'bib-runner-id';
+        idLabel.innerText = runnerId;
+        bibCenter.appendChild(idLabel);
+
+        bib.appendChild(bibCenter);
+
+        const bibBottom = document.createElement('div');
+        bibBottom.className = 'bib-bottom';
+        bibBottom.innerHTML = `
+            <span class="bib-cat-pill">${isWomen ? 'WOMEN OPEN' : 'MEN OPEN'}</span>
+            <span>OFFICIAL RACE BIB</span>
+        `;
+        bib.appendChild(bibBottom);
+
+        container.appendChild(bib);
+
+        new QRCode(qrWrap, {
+            text: runnerId,
+            width: 115,
+            height: 115
+        });
+    }
+
+    function addCustomQR() {
+        const catSelect = document.getElementById('qrCategorySelect');
+        const input = document.getElementById('customQrInput');
+        let rawVal = input.value.trim().toUpperCase();
+        if (!rawVal) return;
+
+        let selectedCat = catSelect.value;
+
+        let finalId = rawVal;
+        if (rawVal.startsWith('WO-')) {
+            selectedCat = 'WO';
+        } else if (rawVal.startsWith('MO-')) {
+            selectedCat = 'MO';
+        } else {
+            finalId = `${selectedCat}-${rawVal}`;
+        }
+
+        createQRCard(finalId, selectedCat);
+        input.value = '';
+    }
+
+    window.onload = () => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('marshal_url')) {
+            setTimeout(openMarshalQRModal, 500);
+        }
+    };
+
     setInterval(triggerFastRefresh, 500);
 </script>
 

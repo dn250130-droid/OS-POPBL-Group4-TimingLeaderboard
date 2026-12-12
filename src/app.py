@@ -1,142 +1,260 @@
-from flask import Flask, render_template, request, jsonify
-import threading
-import queue
+import os
 import time
+import threading
+from datetime import datetime
+from collections import deque
+from flask import Flask, render_template, request, jsonify, send_from_directory
 
 app = Flask(__name__)
 
 # ==============================================================================
-# OS CONCEPTS: I/O BUFFERING & DOUBLE BUFFERING
+# ENJIN OS TIMING DENGAN REAL-TIME FLAG-OFF, PAUSE & WALL-CLOCK LOOP TRACE
 # ==============================================================================
-BUFFER_CAPACITY = 100
-io_input_buffer = queue.Queue(maxsize=BUFFER_CAPACITY)
+class RaceOSKernel:
+    def __init__(self, race_duration_seconds=3600, buffer_capacity=100, debounce_seconds=3.0):
+        self.race_duration = race_duration_seconds
+        self.buffer_capacity = buffer_capacity
+        self.debounce_seconds = debounce_seconds
+        self.lock = threading.Lock()
+        self.reset()
 
-front_buffer_leaderboard = {}
-back_buffer_leaderboard = {}
-buffer_lock = threading.Lock()
+    def reset(self):
+        with self.lock:
+            self.state = 'STANDBY'  # STANDBY, RUNNING, PAUSED, FINISHED
+            self.flag_off_epoch = None
+            self.flag_off_clock_str = '--:--:--'
+            self.accumulated_active_sec = 0.0
+            self.last_resume_epoch = None
 
-RACE_DURATION_SECONDS = 3600  # 1 Jam (3600 saat)
-DEBOUNCE_SECONDS = 5          # Had minimum 5 saat antara loop (mudah untuk demo)
-race_start_time = time.time()
+            self.io_buffer = deque(maxlen=self.buffer_capacity)
+            self.last_scan_ts = {}
+            self.runners = {}
+            self.telemetry = {
+                'interrupts_received': 0,
+                'records_spooled': 0,
+                'duplicates_ignored': 0
+            }
 
-telemetry = {
-    "interrupts_received": 0,
-    "records_spooled": 0,
-    "duplicates_ignored": 0,
-    "buffer_drops": 0
-}
+    @staticmethod
+    def format_duration(seconds):
+        mins = int(seconds // 60)
+        secs = seconds % 60
+        return f"{mins:02d}:{secs:05.2f}"
 
-def format_duration(seconds):
-    """Format saat kepada MM:SS.ms (Contoh: 01:12.45)"""
-    mins = int(seconds // 60)
-    secs = seconds % 60
-    return f"{mins:02d}:{secs:05.2f}"
+    @staticmethod
+    def format_clock(epoch_ts):
+        return datetime.fromtimestamp(epoch_ts).strftime("%I:%M:%S %p")
 
-# ==============================================================================
-# OS CONCEPT: FAST BACKGROUND SPOOLER THREAD
-# ==============================================================================
-def spooler_worker():
-    global front_buffer_leaderboard, back_buffer_leaderboard
+    def _get_active_elapsed_unlocked(self, now_epoch=None):
+        if now_epoch is None:
+            now_epoch = time.time()
+        if self.state == 'STANDBY':
+            return 0.0
+        elif self.state == 'RUNNING' and self.last_resume_epoch is not None:
+            return self.accumulated_active_sec + max(0.0, now_epoch - self.last_resume_epoch)
+        else:
+            return self.accumulated_active_sec
+
+    def start_or_resume(self):
+        now = time.time()
+        with self.lock:
+            if self.state == 'STANDBY':
+                self.state = 'RUNNING'
+                self.flag_off_epoch = now
+                self.flag_off_clock_str = self.format_clock(now)
+                self.last_resume_epoch = now
+                self.accumulated_active_sec = 0.0
+            elif self.state == 'PAUSED':
+                self.state = 'RUNNING'
+                self.last_resume_epoch = now
+            return self.state, self.flag_off_clock_str
+
+    def pause(self):
+        now = time.time()
+        with self.lock:
+            if self.state == 'RUNNING':
+                self.accumulated_active_sec = self._get_active_elapsed_unlocked(now)
+                self.last_resume_epoch = None
+                self.state = 'PAUSED'
+            return self.state
+
+    def receive_interrupt(self, runner_id):
+        now = time.time()
+        with self.lock:
+            self.telemetry['interrupts_received'] += 1
+
+            # Semak sama ada masa 60 minit telah tamat
+            active_elapsed = self._get_active_elapsed_unlocked(now)
+            if self.state == 'RUNNING' and active_elapsed >= self.race_duration:
+                self.accumulated_active_sec = float(self.race_duration)
+                self.last_resume_epoch = None
+                self.state = 'FINISHED'
+
+            # Tolak imbasan jika belum Flag-Off, sedang Pause, atau sudah Tamat (00:00)
+            if self.state != 'RUNNING':
+                return False, f"RACE_{self.state}"
+
+            # Penapis pendua (debounce 3 saat)
+            last_ts = self.last_scan_ts.get(runner_id)
+            if last_ts is not None and (now - last_ts) < self.debounce_seconds:
+                self.telemetry['duplicates_ignored'] += 1
+                return False, "DUPLICATE_IGNORED"
+
+            self.last_scan_ts[runner_id] = now
+            self.io_buffer.append((runner_id, now, active_elapsed))
+            return True, "OK"
+
+    def process_buffer_to_spool(self):
+        with self.lock:
+            while self.io_buffer:
+                runner_id, scan_epoch, elapsed_sec = self.io_buffer.popleft()
+                elapsed = max(0.01, elapsed_sec)
+
+                if runner_id not in self.runners:
+                    self.runners[runner_id] = {
+                        'id': runner_id,
+                        'loops': 0,
+                        'last_elapsed': 0.0,
+                        'last_clock_str': self.flag_off_clock_str,
+                        'total_time': 0.0,
+                        'latest_loop_time': '--:--.--',
+                        'loop_history': []
+                    }
+
+                r = self.runners[runner_id]
+                split_sec = max(0.01, elapsed - r['last_elapsed'])
+                loop_start_clock = r['last_clock_str']
+                loop_end_clock = self.format_clock(scan_epoch)
+
+                r['loops'] += 1
+                r['last_elapsed'] = elapsed
+                r['last_clock_str'] = loop_end_clock
+                r['total_time'] = elapsed
+
+                split_fmt = self.format_duration(split_sec)
+                r['latest_loop_time'] = split_fmt
+                r['loop_history'].append({
+                    'loop': r['loops'],
+                    'split': split_fmt,
+                    'start_clock': loop_start_clock,
+                    'end_clock': loop_end_clock
+                })
+
+                self.telemetry['records_spooled'] += 1
+
+    def get_dashboard_snapshot(self):
+        now = time.time()
+        with self.lock:
+            active_elapsed = self._get_active_elapsed_unlocked(now)
+            if self.state == 'RUNNING' and active_elapsed >= self.race_duration:
+                self.accumulated_active_sec = float(self.race_duration)
+                self.last_resume_epoch = None
+                self.state = 'FINISHED'
+                active_elapsed = float(self.race_duration)
+
+            remaining = max(0, int(self.race_duration - active_elapsed))
+
+            ranked = sorted(
+                self.runners.values(),
+                key=lambda x: (-x['loops'], x['total_time'])
+            )
+
+            leaderboard = []
+            for r in ranked:
+                leaderboard.append({
+                    'id': r['id'],
+                    'loops': r['loops'],
+                    'latest_loop_time': r['latest_loop_time'],
+                    'loop_history': list(r['loop_history']),
+                    'total_time_formatted': self.format_duration(r['total_time'])
+                })
+
+            return {
+                'race_state': self.state,
+                'flag_off_clock': self.flag_off_clock_str,
+                'current_clock': self.format_clock(now),
+                'remaining_seconds': remaining,
+                'buffer_usage': len(self.io_buffer),
+                'buffer_capacity': self.buffer_capacity,
+                'telemetry': dict(self.telemetry),
+                'leaderboard': leaderboard
+            }
+
+
+engine = RaceOSKernel(race_duration_seconds=3600, buffer_capacity=100)
+
+def spooler_daemon():
     while True:
-        try:
-            record = io_input_buffer.get(timeout=0.2)
-        except queue.Empty:
-            continue
+        engine.process_buffer_to_spool()
+        time.sleep(0.05)
 
-        # Simulasi I/O write pantas (10ms) supaya tidak menyebabkan delay
-        time.sleep(0.01)
+daemon_thread = threading.Thread(target=spooler_daemon, daemon=True)
+daemon_thread.start()
 
-        r_id = record["runner_id"]
-        scan_time = record["timestamp"]
-        total_elapsed = scan_time - race_start_time
+def find_logo_file(keyword):
+    search_dirs = [
+        os.path.join(app.root_path, 'static'),
+        app.root_path,
+        os.path.dirname(app.root_path)
+    ]
+    valid_exts = ('.png', '.jpg', '.jpeg', '.webp', '.svg')
+    for folder in search_dirs:
+        if os.path.exists(folder):
+            for fname in os.listdir(folder):
+                if keyword in fname.lower() and fname.lower().endswith(valid_exts):
+                    return folder, fname
+    return None, None
 
-        if total_elapsed <= RACE_DURATION_SECONDS:
-            if r_id not in back_buffer_leaderboard:
-                # LOOP 1: Masa dikira dari mula perlumbaan
-                split_seconds = total_elapsed
-                formatted_split = format_duration(split_seconds)
-                back_buffer_leaderboard[r_id] = {
-                    "id": r_id,
-                    "loops": 1,
-                    "last_scan": scan_time,
-                    "latest_loop_time": formatted_split,
-                    "total_seconds": round(total_elapsed, 2),
-                    "total_time_formatted": format_duration(total_elapsed),
-                    "loop_history": [
-                        {"loop": 1, "split": formatted_split}
-                    ]
-                }
-                telemetry["records_spooled"] += 1
-            else:
-                # LOOP 2+: Masa dikira dari imbasan loop sebelumnya
-                split_seconds = scan_time - back_buffer_leaderboard[r_id]["last_scan"]
-                if split_seconds >= DEBOUNCE_SECONDS:
-                    new_loop_num = back_buffer_leaderboard[r_id]["loops"] + 1
-                    formatted_split = format_duration(split_seconds)
-
-                    back_buffer_leaderboard[r_id]["loops"] = new_loop_num
-                    back_buffer_leaderboard[r_id]["last_scan"] = scan_time
-                    back_buffer_leaderboard[r_id]["latest_loop_time"] = formatted_split
-                    back_buffer_leaderboard[r_id]["total_seconds"] = round(total_elapsed, 2)
-                    back_buffer_leaderboard[r_id]["total_time_formatted"] = format_duration(total_elapsed)
-                    back_buffer_leaderboard[r_id]["loop_history"].append({
-                        "loop": new_loop_num,
-                        "split": formatted_split
-                    })
-                    telemetry["records_spooled"] += 1
-                else:
-                    telemetry["duplicates_ignored"] += 1
-
-            # Double Buffer Swap ke paparan UI
-            with buffer_lock:
-                front_buffer_leaderboard = {
-                    k: {
-                        **v,
-                        "loop_history": list(v["loop_history"])
-                    } for k, v in back_buffer_leaderboard.items()
-                }
-
-        io_input_buffer.task_done()
-
-threading.Thread(target=spooler_worker, daemon=True).start()
-
-# ==============================================================================
-# WEB ROUTES & INTERRUPT ENDPOINT
-# ==============================================================================
-@app.route("/")
+@app.route('/')
 def index():
-    return render_template("index.html")
+    return render_template('index.html')
 
-@app.route("/scan", methods=["POST"])
-def trigger_qr_interrupt():
-    data = request.json
-    runner_id = data.get("runner_id", "").strip()
+@app.route('/uthm-logo')
+def uthm_logo():
+    folder, fname = find_logo_file('uthm')
+    if folder and fname:
+        return send_from_directory(folder, fname)
+    return '', 404
+
+@app.route('/ftk-logo')
+def ftk_logo():
+    folder, fname = find_logo_file('ftk')
+    if folder and fname:
+        return send_from_directory(folder, fname)
+    return '', 404
+
+@app.route('/race/start', methods=['POST'])
+def start_race():
+    state, flag_clock = engine.start_or_resume()
+    return jsonify({'status': 'ok', 'race_state': state, 'flag_off_clock': flag_clock})
+
+@app.route('/race/pause', methods=['POST'])
+def pause_race():
+    state = engine.pause()
+    return jsonify({'status': 'ok', 'race_state': state})
+
+@app.route('/scan', methods=['POST'])
+def scan_qr():
+    data = request.get_json(silent=True) or {}
+    runner_id = str(data.get('runner_id', '')).strip().upper()
     if not runner_id:
-        return jsonify({"status": "error", "message": "Invalid QR"}), 400
+        return jsonify({'status': 'error', 'message': 'Runner ID kosong'}), 400
 
-    telemetry["interrupts_received"] += 1
-    try:
-        io_input_buffer.put_nowait({"runner_id": runner_id, "timestamp": time.time()})
-        return jsonify({"status": "queued", "runner_id": runner_id})
-    except queue.Full:
-        telemetry["buffer_drops"] += 1
-        return jsonify({"status": "dropped", "message": "I/O Buffer Full!"}), 503
+    accepted, reason = engine.receive_interrupt(runner_id)
+    if not accepted:
+        status_code = 409 if reason.startswith('RACE_') else 200
+        return jsonify({'status': 'rejected', 'reason': reason, 'runner_id': runner_id}), status_code
 
-@app.route("/api/leaderboard")
+    return jsonify({'status': 'ok', 'runner_id': runner_id})
+
+@app.route('/api/leaderboard')
 def get_leaderboard():
-    with buffer_lock:
-        ranked = sorted(
-            front_buffer_leaderboard.values(),
-            key=lambda x: (-x["loops"], x["total_seconds"])
-        )
-    remaining = max(0, int(RACE_DURATION_SECONDS - (time.time() - race_start_time)))
-    return jsonify({
-        "leaderboard": ranked,
-        "remaining_seconds": remaining,
-        "buffer_usage": io_input_buffer.qsize(),
-        "buffer_capacity": BUFFER_CAPACITY,
-        "telemetry": telemetry
-    })
+    return jsonify(engine.get_dashboard_snapshot())
 
-if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+@app.route('/reset', methods=['POST'])
+def reset_race():
+    engine.reset()
+    return jsonify({'status': 'reset_ok'})
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=False, threaded=True)
