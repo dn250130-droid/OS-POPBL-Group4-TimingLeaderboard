@@ -40,6 +40,44 @@
             min-height: 100vh;
         }
 
+        /* =========================================================
+           MARSHAL LIGHTWEIGHT MODE (ANTI-LAG UNTUK TELEFON)
+           ========================================================= */
+        body.marshal-mode {
+            background-image: none;
+            background-color: #040814;
+            padding: 12px;
+        }
+        body.marshal-mode .desktop-only {
+            display: none !important;
+        }
+        body.marshal-mode .container {
+            grid-template-columns: 1fr;
+            max-width: 520px;
+        }
+        body.marshal-mode .card {
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            background: #0d1526;
+            padding: 16px;
+        }
+        body.marshal-mode .marshal-banner {
+            display: flex !important;
+        }
+
+        .marshal-banner {
+            display: none;
+            max-width: 520px;
+            margin: 0 auto 12px auto;
+            background: #0d1526;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 14px;
+            padding: 12px 16px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
         /* Hero Banner */
         .hero-header {
             max-width: 1400px;
@@ -66,7 +104,7 @@
             background: linear-gradient(90deg, #38bdf8, #10b981, #f472b6);
         }
 
-        .hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
         .uthm-badge {
             background: #ffffff;
@@ -218,7 +256,7 @@
         #reader { width: 100%; border-radius: 11px; overflow: hidden; background: #020617; border: none !important; }
         #reader button, #reader select { background: #1e293b !important; color: #f8fafc !important; border: 1px solid #334155 !important; padding: 8px 13px !important; border-radius: 8px !important; font-family: 'Plus Jakarta Sans', sans-serif !important; font-size: 13px !important; font-weight: 600 !important; margin: 6px 4px !important; cursor: pointer; }
 
-        #scanStatus { margin-top: 12px; padding: 11px 14px; border-radius: 10px; background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(148, 163, 184, 0.18); color: var(--text-muted); font-weight: 600; font-size: 13px; transition: all 0.2s ease; }
+        #scanStatus { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(2, 6, 23, 0.92); border: 1px solid rgba(148, 163, 184, 0.22); color: var(--text-muted); font-weight: 700; font-size: 14px; transition: all 0.15s ease; }
 
         /* Inputs & Buttons */
         .control-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -238,6 +276,24 @@
         .reset-btn { background: rgba(148, 163, 184, 0.16); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); padding: 9px 13px; }
         .sound-btn { background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); padding: 7px 12px; font-size: 12px; }
 
+        /* Showcase Demo & Chaos Box */
+        .demo-suite-box {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px dashed rgba(56, 189, 248, 0.38);
+        }
+        .demo-suite-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #7dd3fc;
+            margin-bottom: 8px;
+            display: block;
+        }
+
         /* OS Kernel Monitor */
         .os-box { background: rgba(2, 6, 23, 0.8); padding: 15px; border-radius: 14px; border: 1px solid rgba(16, 185, 129, 0.24); margin-top: 16px; }
         .os-box-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #34d399; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
@@ -252,10 +308,21 @@
         .timer-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .timer-display { font-family: 'JetBrains Mono', monospace; background: #020617; border: 1px solid rgba(250, 204, 21, 0.45); color: #facc15; padding: 6px 15px; border-radius: 10px; font-size: 22px; font-weight: 800; letter-spacing: 1px; text-shadow: 0 0 12px rgba(250, 204, 21, 0.35); }
 
-        /* Leaderboard Table */
-        .table-wrap { overflow-x: auto; }
+        /* Leaderboard Table & Smooth Scrollbar */
+        .table-wrap {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 440px;
+            padding-right: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: #38bdf8 #0f172a;
+        }
+        .table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+        .table-wrap::-webkit-scrollbar-track { background: #0f172a; border-radius: 8px; }
+        .table-wrap::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 8px; }
+
         table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 14px; }
-        th { background: rgba(15, 23, 42, 0.95); color: #94a3b8; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; padding: 10px 12px; text-align: left; border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; }
+        th { position: sticky; top: 0; z-index: 2; background: rgba(15, 23, 42, 0.98); color: #94a3b8; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; padding: 10px 12px; text-align: left; border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; }
         th:first-child { border-radius: 9px 0 0 9px; }
         th:last-child { border-radius: 0 9px 9px 0; }
         tbody tr { background: rgba(15, 23, 42, 0.78); transition: background 0.25s ease; }
@@ -272,6 +339,22 @@
         .rank-3 { background: rgba(217, 119, 6, 0.24); color: #fdba74; border: 1px solid rgba(217, 119, 6, 0.5); }
 
         .mono-time { font-family: 'JetBrains Mono', monospace; }
+
+        .loop-list-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            max-width: 440px;
+            max-height: 110px;
+            overflow-y: auto;
+            padding-right: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: #38bdf8 #0f172a;
+        }
+        .loop-list-wrap::-webkit-scrollbar { width: 5px; }
+        .loop-list-wrap::-webkit-scrollbar-track { background: #0f172a; border-radius: 6px; }
+        .loop-list-wrap::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 6px; }
+
         .loop-badge {
             display: inline-block;
             background: rgba(56, 189, 248, 0.12);
@@ -279,7 +362,6 @@
             color: #bae6fd;
             padding: 4px 8px;
             border-radius: 6px;
-            margin: 2px 4px 2px 0;
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             line-height: 1.35;
@@ -385,11 +467,23 @@
 </head>
 <body>
 
-<div class="hero-header no-print">
+<!-- BANNER KHAS UNTUK TELEFON MARSHAL (ANTI-LAG) -->
+<div class="marshal-banner no-print">
+    <div>
+        <div style="font-size:11px; font-weight:800; color:#38bdf8; text-transform:uppercase;">📱 Marshal Fast-Scan Mode</div>
+        <div style="font-size:13px; font-weight:800; color:#f8fafc;">UTHM 1-Hour Loop 2026</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+        <span id="marshalStateBadge" class="state-pill state-STANDBY">STANDBY</span>
+        <span id="marshalTimer" style="font-family:'JetBrains Mono', monospace; font-size:16px; font-weight:800; color:#facc15;">60:00</span>
+    </div>
+</div>
+
+<div class="hero-header desktop-only no-print">
     <div>
         <span class="live-pill"><span class="live-dot"></span> UTHM 1-Hour Endurance Loop 2026 • Real-Time OS</span>
         <h1>🏃‍♂️ UTHM 1-Hour Endurance Loop 2026: Live Leaderboard</h1>
-        <p class="hero-subtitle">Men Open & Women Open Division • Real-Time Wall-Clock & Split Telemetry</p>
+        <p class="hero-subtitle">BNF32303 Operating System Showcase (Group 4) • Men Open & Women Open Division</p>
     </div>
 
     <div class="hero-actions">
@@ -401,7 +495,7 @@
 </div>
 
 <!-- BARIS RINGKASAN STATISTIK LANGSUNG -->
-<div class="kpi-strip no-print">
+<div class="kpi-strip desktop-only no-print">
     <div class="kpi-card">
         <div class="kpi-info">
             <span>Flag-Off / Live Clock</span>
@@ -433,25 +527,36 @@
 </div>
 
 <div class="container">
-    <!-- KIRI: Fast QR Scanner & OS Monitor -->
+    <!-- KIRI: Fast QR Scanner (Kekal Aktif di Laptop & Telefon Marshal) -->
     <div class="no-print">
         <div class="card">
             <div class="header-bar">
                 <h2>📷 QR Checkpoint Scanner</h2>
-                <button class="sound-btn" onclick="playSuccessBeep()">🔊 Test Sound</button>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <button class="sound-btn" onclick="playSuccessBeep()">🔊 Sound</button>
+                    <button id="toggleModeBtn" class="sound-btn" onclick="toggleMarshalMode()">📱 Light Mode</button>
+                </div>
             </div>
             <div class="scanner-frame">
                 <div id="reader"></div>
             </div>
-            <div id="scanStatus">Status: STANDBY — Tekan START / FLAG-OFF sebelum mula mengimbas...</div>
+            <div id="scanStatus">Status: STANDBY — Sedia untuk mengimbas QR bib pelari...</div>
 
             <div class="control-row">
                 <input type="text" id="manualId" placeholder="Cth: MO-001 atau WO-001" onkeydown="if(event.key==='Enter') submitManualScan()">
-                <button class="btn-primary" onclick="submitManualScan()">Scan Manual</button>
-                <button class="btn-amber" onclick="simulateBurst()">⚡ Simulasi 10</button>
+                <button class="btn-primary" onclick="submitManualScan()">Scan</button>
             </div>
 
-            <div class="os-box">
+            <!-- SHOWCASE DEMO MODE & CHAOS TEST (DESKTOP ONLY) -->
+            <div class="demo-suite-box desktop-only">
+                <span class="demo-suite-label">🧪 Showcase Simulation & Chaos Test Suite</span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn-cyan" style="flex:1;" onclick="triggerLoadTest('demo', 300)">👥 Demo Mode (300)</button>
+                    <button class="btn-amber" style="flex:1;" onclick="triggerLoadTest('chaos', 250)">🔥 Chaos Test (2x Burst)</button>
+                </div>
+            </div>
+
+            <div class="os-box desktop-only">
                 <div class="os-box-title">
                     <span>⚙️ OS I/O Kernel Monitor</span>
                     <span id="bufPercent" style="font-family:'JetBrains Mono', monospace;">0%</span>
@@ -461,8 +566,8 @@
                 </div>
                 <div class="os-metrics-grid">
                     <div class="metric-tile">
-                        <span class="metric-label">I/O Buffer Load</span>
-                        <span class="metric-val" id="bufLoad">0 / 100</span>
+                        <span class="metric-label">Circular I/O Buffer</span>
+                        <span class="metric-val" id="bufLoad">0 / 150</span>
                     </div>
                     <div class="metric-tile">
                         <span class="metric-label">Interrupts (IRQs)</span>
@@ -473,16 +578,16 @@
                         <span class="metric-val" id="spoolCount" style="color:#34d399;">0</span>
                     </div>
                     <div class="metric-tile">
-                        <span class="metric-label">Duplicates Ignored</span>
-                        <span class="metric-val" id="dupCount" style="color:#fbbf24;">0</span>
+                        <span class="metric-label">Duplicates / Dropped</span>
+                        <span class="metric-val" id="dupDropCount" style="color:#fbbf24;">0 / 0</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- KANAN: Live Leaderboard & Built-in Race Bib Generator -->
-    <div>
+    <!-- KANAN: Live Leaderboard & Built-in Race Bib Generator (DESKTOP ONLY) -->
+    <div class="desktop-only">
         <div class="card no-print">
             <div class="header-bar">
                 <h2>🏆 Live Leaderboard</h2>
@@ -515,7 +620,7 @@
             </div>
 
             <div id="leaderboardContainer">
-                <div style="text-align:center; color:#94a3b8; padding:26px;">Tekan <strong>🚩 START / FLAG-OFF</strong> untuk memulakan perlumbaan 1 jam...</div>
+                <div style="text-align:center; color:#94a3b8; padding:26px;">Tekan <strong>🚩 START / FLAG-OFF</strong> atau <strong>👥 Demo Mode (300)</strong> untuk memulakan simulasi...</div>
             </div>
         </div>
 
@@ -542,7 +647,7 @@
 <div id="marshalModal" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.88); backdrop-filter:blur(6px); z-index:9999; align-items:center; justify-content:center; padding:20px;">
     <div style="background:#131c31; border:2px solid #38bdf8; border-radius:18px; padding:26px; max-width:390px; width:100%; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.7);">
         <h2 style="justify-content:center; color:#38bdf8; margin-bottom:6px; font-size:19px;">📱 Akses Kamera Marshal</h2>
-        <p style="font-size:13px; color:#94a3b8; margin-top:0;">Imbas kod QR ini menggunakan kamera telefon untuk terus membuka pengimbas HTTPS:</p>
+        <p style="font-size:13px; color:#94a3b8; margin-top:0;">Imbas kod QR ini menggunakan kamera telefon (Mod Ringan Anti-Lag diaktifkan secara automatik):</p>
         <div id="marshalLinkQr" style="background:#ffffff; padding:14px; border-radius:14px; display:inline-block; margin:10px auto; box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
         <div id="marshalUrlText" style="font-family:'JetBrains Mono', monospace; font-size:11px; color:#34d399; word-break:break-all; background:#070d1c; padding:9px; border-radius:8px; margin-top:10px; border:1px solid #1e293b;"></div>
         <div style="display:flex; gap:8px; justify-content:center; margin-top:16px;">
@@ -553,13 +658,30 @@
 </div>
 
 <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const isMarshalMode = urlParams.get('mode') === 'marshal';
+
+    if (isMarshalMode) {
+        document.body.classList.add('marshal-mode');
+    }
+
     let recentCameraScans = {};
     const CAMERA_COOLDOWN_MS = 2000;
     let audioCtx = null;
-    let currentMarshalUrl = window.location.origin;
+    let currentMarshalUrl = window.location.origin + '/?mode=marshal';
     let previousLoopCounts = {};
     let currentViewMode = 'split';
     let lastLeaderboardData = null;
+
+    function toggleMarshalMode() {
+        const nextUrl = new URL(window.location.href);
+        if (isMarshalMode) {
+            nextUrl.searchParams.delete('mode');
+        } else {
+            nextUrl.searchParams.set('mode', 'marshal');
+        }
+        window.location.href = nextUrl.toString();
+    }
 
     function detectCategory(runnerId) {
         const upper = runnerId.toUpperCase();
@@ -638,13 +760,13 @@
                 const statusBox = document.getElementById('scanStatus');
                 statusBox.style.color = '#fbbf24';
                 statusBox.style.borderColor = 'rgba(245, 158, 11, 0.5)';
-                statusBox.innerText = `⏸️ Perlumbaan DIJEDA (PAUSED). Tekan RESUME untuk sambung atau FINISH NOW untuk tamatkan.`;
+                statusBox.innerText = `⏸️ Perlumbaan DIJEDA (PAUSED). Tekan RESUME atau FINISH NOW.`;
                 triggerFastRefresh();
             });
     }
 
     function finishRaceNow() {
-        if (!confirm("Tamatkan perlumbaan sekarang (FINISH NOW) dan kunci keputusan pemenang? Imbasan QR selepas ini tidak akan diterima.")) return;
+        if (!confirm("Tamatkan perlumbaan sekarang (FINISH NOW) dan kunci keputusan pemenang?")) return;
 
         fetch('/race/finish', { method: 'POST' })
             .then(res => res.json())
@@ -653,18 +775,50 @@
                 const statusBox = document.getElementById('scanStatus');
                 statusBox.style.color = '#fda4af';
                 statusBox.style.borderColor = 'rgba(244, 63, 94, 0.55)';
-                statusBox.innerText = `🏁 PERLUMBAAN TAMAT (FINISHED) pada ${data.finish_clock}! Keputusan rasmi pemenang dipaparkan.`;
+                statusBox.innerText = `🏁 PERLUMBAAN TAMAT (FINISHED) pada ${data.finish_clock}! Keputusan rasmi dikunci.`;
                 triggerFastRefresh();
             });
     }
 
+    function triggerLoadTest(mode, count) {
+        fetch('/chaos_test', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: mode, runners: count })
+        })
+        .then(res => res.json())
+        .then(data => {
+            playSuccessBeep();
+            const statusBox = document.getElementById('scanStatus');
+            if (data.mode === 'chaos') {
+                statusBox.style.color = '#fbbf24';
+                statusBox.style.borderColor = 'rgba(245, 158, 11, 0.65)';
+                statusBox.innerText = `🔥 CHAOS TEST AKTIF: ${data.runners * 2}x High-Frequency IRQs disuntik! Menguji Circular Buffer & Debounce...`;
+            } else {
+                statusBox.style.color = '#38bdf8';
+                statusBox.style.borderColor = 'rgba(56, 189, 248, 0.6)';
+                statusBox.innerText = `👥 DEMO MODE: ${data.runners} pelari (Men & Women) dimuatkan ke dalam sistem!`;
+            }
+            setTimeout(triggerFastRefresh, 100);
+        });
+    }
+
+    function appendMarshalParam(rawUrl) {
+        try {
+            const u = new URL(rawUrl);
+            u.searchParams.set('mode', 'marshal');
+            return u.toString();
+        } catch (e) {
+            return rawUrl + (rawUrl.includes('?') ? '&' : '?') + 'mode=marshal';
+        }
+    }
+
     function openMarshalQRModal() {
-        const params = new URLSearchParams(window.location.search);
-        const passedUrl = params.get('marshal_url');
+        const passedUrl = urlParams.get('marshal_url');
         if (passedUrl) {
-            currentMarshalUrl = passedUrl;
+            currentMarshalUrl = appendMarshalParam(passedUrl);
         } else if (window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') {
-            currentMarshalUrl = window.location.origin;
+            currentMarshalUrl = appendMarshalParam(window.location.origin);
         }
 
         const qrBox = document.getElementById('marshalLinkQr');
@@ -681,10 +835,26 @@
 
     function copyMarshalUrl() {
         navigator.clipboard.writeText(currentMarshalUrl);
-        alert("Link Marshal berjaya disalin:\n" + currentMarshalUrl);
+        alert("Link Marshal (Anti-Lag Mode) berjaya disalin:\n" + currentMarshalUrl);
     }
 
     function triggerFastRefresh() {
+        if (isMarshalMode) {
+            // Telefon Marshal hanya muat turun status ringan (< 200 bytes) supaya sifar lag
+            fetch('/api/status')
+                .then(res => res.json())
+                .then(data => {
+                    const badge = document.getElementById('marshalStateBadge');
+                    badge.innerText = data.race_state;
+                    badge.className = 'state-pill state-' + data.race_state;
+
+                    let mins = Math.floor(data.remaining_seconds / 60);
+                    let secs = data.remaining_seconds % 60;
+                    document.getElementById('marshalTimer').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                });
+            return;
+        }
+
         fetch('/api/leaderboard')
             .then(res => res.json())
             .then(updateDashboardUI);
@@ -724,17 +894,19 @@
                 playSuccessBeep();
                 statusBox.style.color = cat === 'WOMEN' ? '#f472b6' : '#34d399';
                 statusBox.style.borderColor = cat === 'WOMEN' ? 'rgba(244, 114, 182, 0.5)' : 'rgba(16, 185, 129, 0.5)';
-                statusBox.innerText = `⚡ IRQ Recorded: ${cleanId} (${cat === 'WOMEN' ? 'Women Open' : 'Men Open'})`;
+                statusBox.innerText = `✅ BERJAYA IMBAS: ${cleanId} (${cat === 'WOMEN' ? 'Women Open' : 'Men Open'})`;
             } else if (resData.reason === 'RACE_STANDBY') {
                 statusBox.style.color = '#facc15';
                 statusBox.style.borderColor = 'rgba(250, 204, 21, 0.5)';
-                statusBox.innerText = `⚠️ Ditolak (${cleanId}): Sila tekan START / FLAG-OFF dahulu!`;
+                statusBox.innerText = `⚠️ Ditolak (${cleanId}): Perlumbaan belum Flag-Off!`;
             } else if (resData.reason === 'RACE_FINISHED') {
                 statusBox.style.color = '#fda4af';
                 statusBox.style.borderColor = 'rgba(244, 63, 94, 0.5)';
-                statusBox.innerText = `🛑 Perlumbaan Sudah Tamat (FINISHED)! Imbasan ${cleanId} tidak dikira.`;
+                statusBox.innerText = `🛑 Perlumbaan Tamat (FINISHED)! Imbasan ${cleanId} ditolak.`;
             }
-            setTimeout(triggerFastRefresh, 80);
+            if (!isMarshalMode) {
+                setTimeout(triggerFastRefresh, 80);
+            }
         });
     }
 
@@ -754,16 +926,10 @@
             });
     }
 
-    function simulateBurst() {
-        for (let i = 1; i <= 5; i++) {
-            sendScan("MO-00" + i, false);
-            sendScan("WO-00" + i, false);
-        }
-    }
-
+    // Tetapan kamera 15 FPS supaya ringan & pantas di telefon tanpa memanaskan CPU
     const scanner = new Html5QrcodeScanner("reader", {
-        fps: 25,
-        qrbox: { width: 240, height: 240 },
+        fps: 15,
+        qrbox: { width: 230, height: 230 },
         aspectRatio: 1.0,
         disableFlip: false,
         experimentalFeatures: {
@@ -816,7 +982,7 @@
                     <td><strong style="font-size:15px;">${r.id}</strong>${catBadge}</td>
                     <td><strong style="font-size:16px; color:#f8fafc;">${r.loops}</strong></td>
                     <td class="mono-time" style="color:#38bdf8;"><strong>${r.latest_loop_time}</strong></td>
-                    <td>${splitBadges}</td>
+                    <td><div class="loop-list-wrap">${splitBadges}</div></td>
                     <td class="mono-time"><strong>${r.total_time_formatted}</strong></td>
                 </tr>
             `;
@@ -831,7 +997,7 @@
                             <th>Bib / Runner ID</th>
                             <th>Loops</th>
                             <th>Last Loop</th>
-                            <th>Loop Duration & Real-Time Clock Trace</th>
+                            <th>All Loops Duration & Real-Time Clock Trace</th>
                             <th>Total Time</th>
                         </tr>
                     </thead>
@@ -895,7 +1061,8 @@
 
         document.getElementById('irqCount').innerText = data.telemetry.interrupts_received;
         document.getElementById('spoolCount').innerText = data.telemetry.records_spooled;
-        document.getElementById('dupCount').innerText = data.telemetry.duplicates_ignored;
+        document.getElementById('dupDropCount').innerText =
+            `${data.telemetry.duplicates_ignored} / ${data.telemetry.packets_dropped}`;
 
         let mins = Math.floor(data.remaining_seconds / 60);
         let secs = data.remaining_seconds % 60;
@@ -925,9 +1092,11 @@
         document.getElementById('kpiFastest').innerText = fastestSplitStr;
 
         const container = document.getElementById('leaderboardContainer');
+        const savedScrollPositions = Array.from(container.querySelectorAll('.table-wrap')).map(el => el.scrollTop);
+
         if (data.leaderboard.length === 0) {
             if (data.race_state === 'STANDBY') {
-                container.innerHTML = '<div style="text-align:center; color:#facc15; padding:26px;">Tekan <strong>🚩 START / FLAG-OFF</strong> untuk memulakan perlumbaan 1 jam...</div>';
+                container.innerHTML = '<div style="text-align:center; color:#facc15; padding:26px;">Tekan <strong>🚩 START / FLAG-OFF</strong> atau <strong>👥 Demo Mode (300)</strong> untuk memulakan simulasi...</div>';
             } else {
                 container.innerHTML = `<div style="text-align:center; color:#34d399; padding:26px;">Perlumbaan bermula pada <strong>${data.flag_off_clock}</strong> • Menunggu pelari melengkapkan Loop 1...</div>`;
             }
@@ -964,6 +1133,13 @@
         } else {
             container.innerHTML = buildTableHTML(data.leaderboard, true);
         }
+
+        const newWraps = container.querySelectorAll('.table-wrap');
+        newWraps.forEach((el, index) => {
+            if (savedScrollPositions[index] !== undefined) {
+                el.scrollTop = savedScrollPositions[index];
+            }
+        });
 
         data.leaderboard.forEach(r => {
             previousLoopCounts[r.id] = r.loops;
@@ -1056,13 +1232,18 @@
     }
 
     window.onload = () => {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('marshal_url')) {
+        const toggleBtn = document.getElementById('toggleModeBtn');
+        if (toggleBtn) {
+            toggleBtn.innerText = isMarshalMode ? '🖥️ Full View' : '📱 Light Mode';
+        }
+
+        if (urlParams.get('marshal_url') && !isMarshalMode) {
             setTimeout(openMarshalQRModal, 500);
         }
     };
 
-    setInterval(triggerFastRefresh, 500);
+    // Telefon marshal refresh setiap 1500ms (status ringan), laptop refresh penuh setiap 500ms
+    setInterval(triggerFastRefresh, isMarshalMode ? 1500 : 500);
 </script>
 
 </body>
