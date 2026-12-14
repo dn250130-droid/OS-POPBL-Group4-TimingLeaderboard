@@ -226,14 +226,16 @@
         input[type="text"] { flex: 1; min-width: 150px; }
         input[type="text"]:focus, select.cat-select:focus { border-color: var(--accent-cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
 
-        button { padding: 10px 15px; border-radius: 10px; border: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; transition: transform 0.14s ease, filter 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-        button:hover { transform: translateY(-1px); filter: brightness(1.06); }
-        button:active { transform: translateY(0); }
+        button { padding: 10px 14px; border-radius: 10px; border: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; transition: transform 0.14s ease, filter 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+        button:active:not(:disabled) { transform: translateY(0); }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
         .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; }
         .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #040814; }
-        .reset-btn { background: linear-gradient(135deg, #f43f5e, #e11d48); color: white; padding: 8px 14px; }
+        .btn-finish { background: linear-gradient(135deg, #f43f5e, #be123c); color: #ffffff; box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35); }
+        .reset-btn { background: rgba(148, 163, 184, 0.16); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); padding: 9px 13px; }
         .sound-btn { background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); padding: 7px 12px; font-size: 12px; }
 
         /* OS Kernel Monitor */
@@ -490,14 +492,16 @@
                 </div>
             </div>
 
-            <!-- BAR KAWALAN FLAG-OFF / PAUSE / RESET -->
+            <!-- BAR KAWALAN FLAG-OFF / PAUSE / FINISH NOW / RESET -->
             <div class="race-control-bar">
-                <div style="font-size:12px; color:#cbd5e1;">
-                    <strong>Flag-Off Time:</strong> <span id="flagOffDisplay" style="font-family:'JetBrains Mono', monospace; color:#38bdf8;">Belum Dilepaskan</span>
+                <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">
+                    <div><strong>Flag-Off:</strong> <span id="flagOffDisplay" style="font-family:'JetBrains Mono', monospace; color:#38bdf8;">Belum Dilepaskan</span></div>
+                    <div id="finishClockRow" style="display:none;"><strong>Official Finish:</strong> <span id="finishClockDisplay" style="font-family:'JetBrains Mono', monospace; color:#fda4af;">--:--:--</span></div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button id="btnStartRace" class="btn-primary" onclick="startRace()">🚩 START / FLAG-OFF</button>
                     <button id="btnPauseRace" class="btn-amber" onclick="pauseRace()">⏸️ PAUSE</button>
+                    <button id="btnFinishRace" class="btn-finish" onclick="finishRaceNow()">🏁 FINISH NOW</button>
                     <button class="reset-btn" onclick="resetRace()">🔄 RESET</button>
                 </div>
             </div>
@@ -634,7 +638,22 @@
                 const statusBox = document.getElementById('scanStatus');
                 statusBox.style.color = '#fbbf24';
                 statusBox.style.borderColor = 'rgba(245, 158, 11, 0.5)';
-                statusBox.innerText = `⏸️ Perlumbaan DIJEDA (PAUSED). Tekan START / RESUME untuk sambung.`;
+                statusBox.innerText = `⏸️ Perlumbaan DIJEDA (PAUSED). Tekan RESUME untuk sambung atau FINISH NOW untuk tamatkan.`;
+                triggerFastRefresh();
+            });
+    }
+
+    function finishRaceNow() {
+        if (!confirm("Tamatkan perlumbaan sekarang (FINISH NOW) dan kunci keputusan pemenang? Imbasan QR selepas ini tidak akan diterima.")) return;
+
+        fetch('/race/finish', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                playSuccessBeep();
+                const statusBox = document.getElementById('scanStatus');
+                statusBox.style.color = '#fda4af';
+                statusBox.style.borderColor = 'rgba(244, 63, 94, 0.55)';
+                statusBox.innerText = `🏁 PERLUMBAAN TAMAT (FINISHED) pada ${data.finish_clock}! Keputusan rasmi pemenang dipaparkan.`;
                 triggerFastRefresh();
             });
     }
@@ -713,7 +732,7 @@
             } else if (resData.reason === 'RACE_FINISHED') {
                 statusBox.style.color = '#fda4af';
                 statusBox.style.borderColor = 'rgba(244, 63, 94, 0.5)';
-                statusBox.innerText = `🛑 Masa 60 Minit Tamat! Imbasan lewat ${cleanId} tidak dikira.`;
+                statusBox.innerText = `🛑 Perlumbaan Sudah Tamat (FINISHED)! Imbasan ${cleanId} tidak dikira.`;
             }
             setTimeout(triggerFastRefresh, 80);
         });
@@ -825,33 +844,47 @@
     function updateDashboardUI(data) {
         lastLeaderboardData = data;
 
-        // Status Perlumbaan & Jam Dinding
         const stateBadge = document.getElementById('raceStateBadge');
         stateBadge.innerText = data.race_state;
         stateBadge.className = 'state-pill state-' + data.race_state;
 
         const btnStart = document.getElementById('btnStartRace');
         const btnPause = document.getElementById('btnPauseRace');
+        const btnFinish = document.getElementById('btnFinishRace');
+
         if (data.race_state === 'STANDBY') {
             btnStart.innerText = '🚩 START / FLAG-OFF';
             btnStart.disabled = false;
             btnPause.disabled = true;
+            btnFinish.disabled = true;
         } else if (data.race_state === 'RUNNING') {
             btnStart.innerText = '✅ RUNNING';
             btnStart.disabled = true;
             btnPause.disabled = false;
+            btnFinish.disabled = false;
         } else if (data.race_state === 'PAUSED') {
             btnStart.innerText = '▶️ RESUME';
             btnStart.disabled = false;
             btnPause.disabled = true;
+            btnFinish.disabled = false;
         } else {
             btnStart.innerText = '🏁 FINISHED';
             btnStart.disabled = true;
             btnPause.disabled = true;
+            btnFinish.disabled = true;
         }
 
         document.getElementById('flagOffDisplay').innerText =
             data.flag_off_clock === '--:--:--' ? 'Belum Dilepaskan' : data.flag_off_clock;
+
+        const finishRow = document.getElementById('finishClockRow');
+        if (data.race_state === 'FINISHED' && data.finish_clock !== '--:--:--') {
+            finishRow.style.display = 'block';
+            document.getElementById('finishClockDisplay').innerText = data.finish_clock;
+        } else {
+            finishRow.style.display = 'none';
+        }
+
         document.getElementById('kpiClock').innerText =
             `${data.flag_off_clock} • ${data.current_clock}`;
 
