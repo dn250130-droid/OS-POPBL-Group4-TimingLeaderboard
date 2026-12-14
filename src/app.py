@@ -8,7 +8,7 @@ from flask import Flask, render_template, request, jsonify, send_from_directory
 app = Flask(__name__)
 
 # ==============================================================================
-# ENJIN OS TIMING DENGAN REAL-TIME FLAG-OFF, PAUSE & WALL-CLOCK LOOP TRACE
+# ENJIN OS TIMING DENGAN REAL-TIME FLAG-OFF, PAUSE, FINISH NOW & CLOCK TRACE
 # ==============================================================================
 class RaceOSKernel:
     def __init__(self, race_duration_seconds=3600, buffer_capacity=100, debounce_seconds=3.0):
@@ -23,6 +23,7 @@ class RaceOSKernel:
             self.state = 'STANDBY'  # STANDBY, RUNNING, PAUSED, FINISHED
             self.flag_off_epoch = None
             self.flag_off_clock_str = '--:--:--'
+            self.finish_clock_str = '--:--:--'
             self.accumulated_active_sec = 0.0
             self.last_resume_epoch = None
 
@@ -78,23 +79,31 @@ class RaceOSKernel:
                 self.state = 'PAUSED'
             return self.state
 
+    def finish_now(self):
+        now = time.time()
+        with self.lock:
+            if self.state in ('RUNNING', 'PAUSED'):
+                self.accumulated_active_sec = self._get_active_elapsed_unlocked(now)
+                self.last_resume_epoch = None
+                self.state = 'FINISHED'
+                self.finish_clock_str = self.format_clock(now)
+            return self.state, self.finish_clock_str
+
     def receive_interrupt(self, runner_id):
         now = time.time()
         with self.lock:
             self.telemetry['interrupts_received'] += 1
 
-            # Semak sama ada masa 60 minit telah tamat
             active_elapsed = self._get_active_elapsed_unlocked(now)
             if self.state == 'RUNNING' and active_elapsed >= self.race_duration:
                 self.accumulated_active_sec = float(self.race_duration)
                 self.last_resume_epoch = None
                 self.state = 'FINISHED'
+                self.finish_clock_str = self.format_clock(now)
 
-            # Tolak imbasan jika belum Flag-Off, sedang Pause, atau sudah Tamat (00:00)
             if self.state != 'RUNNING':
                 return False, f"RACE_{self.state}"
 
-            # Penapis pendua (debounce 3 saat)
             last_ts = self.last_scan_ts.get(runner_id)
             if last_ts is not None and (now - last_ts) < self.debounce_seconds:
                 self.telemetry['duplicates_ignored'] += 1
@@ -150,6 +159,7 @@ class RaceOSKernel:
                 self.accumulated_active_sec = float(self.race_duration)
                 self.last_resume_epoch = None
                 self.state = 'FINISHED'
+                self.finish_clock_str = self.format_clock(now)
                 active_elapsed = float(self.race_duration)
 
             remaining = max(0, int(self.race_duration - active_elapsed))
@@ -172,6 +182,7 @@ class RaceOSKernel:
             return {
                 'race_state': self.state,
                 'flag_off_clock': self.flag_off_clock_str,
+                'finish_clock': self.finish_clock_str,
                 'current_clock': self.format_clock(now),
                 'remaining_seconds': remaining,
                 'buffer_usage': len(self.io_buffer),
@@ -232,6 +243,11 @@ def start_race():
 def pause_race():
     state = engine.pause()
     return jsonify({'status': 'ok', 'race_state': state})
+
+@app.route('/race/finish', methods=['POST'])
+def finish_race():
+    state, finish_clock = engine.finish_now()
+    return jsonify({'status': 'ok', 'race_state': state, 'finish_clock': finish_clock})
 
 @app.route('/scan', methods=['POST'])
 def scan_qr():
