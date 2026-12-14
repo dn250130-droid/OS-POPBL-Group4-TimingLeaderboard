@@ -8,10 +8,10 @@ from flask import Flask, render_template, request, jsonify, send_from_directory
 app = Flask(__name__)
 
 # ==============================================================================
-# ENJIN OS TIMING DENGAN REAL-TIME FLAG-OFF, PAUSE, FINISH NOW & CLOCK TRACE
+# ENJIN OS TIMING: REAL-TIME STATE MACHINE, CIRCULAR BUFFER, SPOOLER & CHAOS TEST
 # ==============================================================================
 class RaceOSKernel:
-    def __init__(self, race_duration_seconds=3600, buffer_capacity=100, debounce_seconds=3.0):
+    def __init__(self, race_duration_seconds=3600, buffer_capacity=150, debounce_seconds=3.0):
         self.race_duration = race_duration_seconds
         self.buffer_capacity = buffer_capacity
         self.debounce_seconds = debounce_seconds
@@ -33,7 +33,8 @@ class RaceOSKernel:
             self.telemetry = {
                 'interrupts_received': 0,
                 'records_spooled': 0,
-                'duplicates_ignored': 0
+                'duplicates_ignored': 0,
+                'packets_dropped': 0
             }
 
     @staticmethod
@@ -89,7 +90,7 @@ class RaceOSKernel:
                 self.finish_clock_str = self.format_clock(now)
             return self.state, self.finish_clock_str
 
-    def receive_interrupt(self, runner_id):
+    def receive_interrupt(self, runner_id, bypass_debounce=False):
         now = time.time()
         with self.lock:
             self.telemetry['interrupts_received'] += 1
@@ -104,10 +105,17 @@ class RaceOSKernel:
             if self.state != 'RUNNING':
                 return False, f"RACE_{self.state}"
 
-            last_ts = self.last_scan_ts.get(runner_id)
-            if last_ts is not None and (now - last_ts) < self.debounce_seconds:
-                self.telemetry['duplicates_ignored'] += 1
-                return False, "DUPLICATE_IGNORED"
+            # Penapis pendua (Debounce 3 saat)
+            if not bypass_debounce:
+                last_ts = self.last_scan_ts.get(runner_id)
+                if last_ts is not None and (now - last_ts) < self.debounce_seconds:
+                    self.telemetry['duplicates_ignored'] += 1
+                    return False, "DUPLICATE_IGNORED"
+
+            # Semak kapasiti Circular I/O Buffer (Elak Buffer Overflow)
+            if len(self.io_buffer) >= self.buffer_capacity:
+                self.telemetry['packets_dropped'] += 1
+                return False, "BUFFER_OVERFLOW"
 
             self.last_scan_ts[runner_id] = now
             self.io_buffer.append((runner_id, now, active_elapsed))
@@ -151,6 +159,26 @@ class RaceOSKernel:
 
                 self.telemetry['records_spooled'] += 1
 
+    def get_light_status(self):
+        """Payload ringan (< 200 bytes) khusus untuk telefon Marshal supaya sifar lag."""
+        now = time.time()
+        with self.lock:
+            active_elapsed = self._get_active_elapsed_unlocked(now)
+            if self.state == 'RUNNING' and active_elapsed >= self.race_duration:
+                self.accumulated_active_sec = float(self.race_duration)
+                self.last_resume_epoch = None
+                self.state = 'FINISHED'
+                self.finish_clock_str = self.format_clock(now)
+                active_elapsed = float(self.race_duration)
+
+            remaining = max(0, int(self.race_duration - active_elapsed))
+            return {
+                'race_state': self.state,
+                'flag_off_clock': self.flag_off_clock_str,
+                'remaining_seconds': remaining,
+                'records_spooled': self.telemetry['records_spooled']
+            }
+
     def get_dashboard_snapshot(self):
         now = time.time()
         with self.lock:
@@ -192,12 +220,12 @@ class RaceOSKernel:
             }
 
 
-engine = RaceOSKernel(race_duration_seconds=3600, buffer_capacity=100)
+engine = RaceOSKernel(race_duration_seconds=3600, buffer_capacity=150)
 
 def spooler_daemon():
     while True:
         engine.process_buffer_to_spool()
-        time.sleep(0.05)
+        time.sleep(0.03)  # Consumer thread memproses I/O buffer setiap 30ms
 
 daemon_thread = threading.Thread(target=spooler_daemon, daemon=True)
 daemon_thread.start()
@@ -262,6 +290,32 @@ def scan_qr():
         return jsonify({'status': 'rejected', 'reason': reason, 'runner_id': runner_id}), status_code
 
     return jsonify({'status': 'ok', 'runner_id': runner_id})
+
+@app.route('/chaos_test', methods=['POST'])
+def chaos_test():
+    data = request.get_json(silent=True) or {}
+    runners_count = min(500, max(50, int(data.get('runners', 300))))
+    mode = data.get('mode', 'demo')
+
+    if engine.state == 'STANDBY':
+        engine.start_or_resume()
+
+    def run_load():
+        for i in range(1, runners_count + 1):
+            prefix = "MO" if i % 2 == 1 else "WO"
+            rid = f"{prefix}-{i:03d}"
+            engine.receive_interrupt(rid)
+            if mode == 'chaos':
+                engine.receive_interrupt(rid)
+            if i % 45 == 0:
+                time.sleep(0.015)
+
+    threading.Thread(target=run_load, daemon=True).start()
+    return jsonify({'status': 'ok', 'mode': mode, 'runners': runners_count})
+
+@app.route('/api/status')
+def get_light_status():
+    return jsonify(engine.get_light_status())
 
 @app.route('/api/leaderboard')
 def get_leaderboard():
