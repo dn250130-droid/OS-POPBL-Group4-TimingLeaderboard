@@ -66,18 +66,19 @@ To explain how the OS kernel works without technical jargon, imagine the finish 
 * **Background Spooler:** The back-office clerk smoothly tallying receipts into the live scoreboard while the toll lanes keep moving.
 
 
----
 
 ## 🧭 How to Use the System (User Guide)
 
-Since the system is currently running locally (not yet publicly deployed), follow this step-by-step workflow to operate the full race simulation:
+You can operate the full race simulation directly through the **live web app** on any browser (Chrome, Safari, etc.) without installing anything:
 
-### 1. Start the System
-* **Windows (One-Click):** Double-click `START_RACE_SYSTEM.bat` to launch the Flask server (`http://127.0.0.1:5000`), open the Cloudflare HTTPS tunnel for mobile phones, and load the dashboard automatically.
-* **Manual (Terminal):** Run `pip install flask` followed by `python src/app.py`, then open `http://127.0.0.1:5000` in your browser.
+### 1. Access the Web Application
+* **Admin Dashboard & Live Leaderboard:** Open [https://uthm-endurance-running.onrender.com](https://uthm-endurance-running.onrender.com) on a laptop or projector screen.
+* **Mobile Marshal QR Scanner:** Open [https://uthm-endurance-running.onrender.com/?mode=marshal](https://uthm-endurance-running.onrender.com/?mode=marshal) on a smartphone. *(Tip: On mobile, tap **Add to Home Screen** in Safari/Chrome to use it like a native app.)*
+
+> *Note: Hosted on Render's free tier (`$0/month`). If the app has been inactive, allow ~30–50 seconds for the server to wake up on the first visit.*
 
 ### 2. Initialize Race Data (Admin / Organizer)
-1. Click **Demo Mode** (or call `/demo_mode`) to instantly populate simulated runners across **Men Open (`MO`)** and **Women Open (`WO`)** divisions—no manual typing needed.
+1. Click **Demo Mode** (or call `/demo_mode`) to instantly populate simulated runners across **Men Open (`MO`)** and **Women Open (`WO`)** divisions.
 2. Open the **Race Bib Generator** to view or print sample runner QR codes (e.g., `MO-R01`, `WO-R01`).
 
 ### 3. Control the Race Lifecycle
@@ -88,16 +89,21 @@ Use the dashboard controls to transition the `RaceOSKernel` state:
 * **`FINISHED` → `STANDBY`:** Click **System Reset** to clear data for a fresh demo.
 
 ### 4. Scan Runner QR Bibs (Marshal Phone)
-1. On a mobile phone, open the generated Cloudflare HTTPS URL followed by **`/?mode=marshal`** (or `http://127.0.0.1:5000/?mode=marshal` on the same machine).
+1. On a smartphone, open the Marshal Scanner URL (`https://uthm-endurance-running.onrender.com/?mode=marshal`).
 2. Allow camera access and point the scanner at any runner QR bib (`MO-R01`, `WO-R01`, etc.).
 3. Scans within **3.0 seconds** for the same bib are automatically filtered as **Duplicates Ignored** on the OS monitor.
 
 ### 5. Run the Chaos Test (Stress-Testing & Viva Audit)
-1. While the race state is **`RUNNING`**, trigger the **Chaos Test** button (or call `POST /chaos_test`).
+1. While the race state is **`RUNNING`**, click the **Chaos Test** button (or call `POST /chaos_test`).
 2. Observe the **OS I/O Kernel Monitor** live as **500 simultaneous burst IRQs** enter the queue:
    * **Circular Buffer** absorbs peak traffic cleanly.
    * **Dropped Packets** remain at **`0`**.
    * **Duplicates Ignored** accurately counts the filtered repeat scans (`250`).
+
+### 6. Optional: Run Locally
+If you prefer to run the system offline on your own machine:
+* **Windows (One-Click):** Double-click `START_RACE_SYSTEM.bat` to launch the local Flask server (`http://127.0.0.1:5000`).
+* **Manual (Terminal):** Run `pip install -r requirements.txt` followed by `python src/app.py`, then open `http://127.0.0.1:5000` in your browser.
   
 ## 🎥 Presentation & Live Demo Videos
 
