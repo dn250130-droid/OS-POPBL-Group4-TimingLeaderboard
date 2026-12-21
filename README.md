@@ -32,3 +32,17 @@ flowchart LR
     D --> E[🔒 Mutex Lock\nthreading.Lock]
     E --> F[⚙️ Background Spooler\n30ms Interval]
     F --> G[📊 Live Leaderboard\nMO / WO Standings]
+    ---
+
+## 🔄 System Flow & Kernel State Machine
+
+The `RaceOSKernel` operates using a strict **4-state lifecycle** to prevent invalid lap recordings when the race is not active:
+
+```mermaid
+stateDiagram-v2
+    [*] --> STANDBY
+    STANDBY --> RUNNING : 🚩 Start / Flag-Off
+    RUNNING --> PAUSED : ⏸️ Pause Race
+    PAUSED --> RUNNING : ▶️ Resume Race
+    RUNNING --> FINISHED : 🏁 End Race / Stop
+    FINISHED --> STANDBY : 🔄 System Reset
