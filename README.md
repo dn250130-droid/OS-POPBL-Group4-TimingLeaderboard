@@ -8,13 +8,13 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-yellow)
 ![Framework](https://img.shields.io/badge/Framework-Flask-lightgrey)
 
-**Real-Time Race Timing Kernel & Live Leaderboard Engine** yang dibangunkan khas untuk **BNF32303 Operating System (POPBL Showcase)**. Sistem ini memodelkan imbasan kod QR/RFID di garisan penamat sebagai **Hardware I/O Interrupt (IRQ)** dan menyelesaikan masalah kesesakan trafik imbasan serentak menggunakan **Circular RAM Buffer**, **Mutex Synchronization**, **Interrupt Debouncing**, dan **Asynchronous Background Spooler**.
+A **Real-Time Race Timing Kernel & Live Leaderboard Engine** built for **BNF32303 Operating System (POPBL Showcase)**. The system models finish-line QR/RFID scans as **Hardware I/O Interrupts (IRQ)** and resolves high-concurrency scan bursts using a **Circular RAM Buffer**, **Mutex Synchronization**, **Interrupt Debouncing**, and an **Asynchronous Background Spooler**.
 
 ---
 
-## 👥 Ahli Kumpulan (Group 4 — Timing & Live Leaderboard)
+## 👥 Team Members (Group 4 — Timing & Live Leaderboard)
 
-| No. | No. Matrik | Nama Penuh |
+| No. | Matric No. | Full Name |
 | :---: | :--- | :--- |
 | **1** | `DN250130` | AZIEM HAKIMIE BIN ZU @ ZULKIFLE |
 | **2** | `DN250092` | MUHAMMAD HAZIQ BIN AHMAD ZULKAFLI |
@@ -24,39 +24,39 @@
 
 ---
 
-## 📌 Latar Belakang & Penyelesaian Masalah
+## 📌 Problem Statement & OS Solution
 
-Semasa acara larian *1-Hour Endurance Loop*, puluhan pelari boleh melintasi garisan penamat secara serentak. Jika sistem menulis terus (*synchronous write*) ke pangkalan data setiap kali kod QR diimbas:
-* **Masalah:** Berlaku *I/O bottleneck*, *race condition* (data bertembung), imbasan berganda yang tidak disengajakan, serta risiko kehilangan rekod pusingan pelari (*dropped packets*).
-* **Penyelesaian OS:** Kami membina `RaceOSKernel` yang memisahkan proses **menangkap imbasan (I/O Interrupt)** daripada proses **mengira pusingan & mengemas kini papan pemuka (Background Spooler)** melalui penimbal RAM bulat (*Circular Buffer*) yang dilindungi kunci *Mutex*.
-
----
-
-## 🎥 Video Pembentangan & Demo Sistem
-
-> *Tip: Seret & lepas (drag and drop) fail video `.mp4` atau `.mov` terus di bawah setiap tajuk semasa dalam mod Edit di GitHub. GitHub akan menukarnya menjadi pemain video interaktif secara automatik.*
-
-### 1. Video Pembentangan (Presentation / Pitch)
-<!-- Seret dan lepas fail video pembentangan anda di baris bawah ini -->
-
-
-### 2. Demo Langsung & Chaos Test (Live System Demo)
-<!-- Seret dan lepas fail video demo sistem & Chaos Test anda di baris bawah ini -->
-
+During a *1-Hour Endurance Loop* run, dozens of runners can cross the finish mat simultaneously. Performing direct synchronous writes to storage every time a QR code is scanned leads to serious issues:
+* **The Problem:** *I/O bottlenecks*, *race conditions* (conflicting concurrent updates), accidental duplicate scans, and risk of lost lap records (*dropped packets*).
+* **The OS Solution:** We engineered `RaceOSKernel` to decouple **capturing the scan (I/O Interrupt)** from **calculating splits and updating the leaderboard (Background Spooler)** using a fixed-capacity RAM **Circular Buffer** protected by a **Mutex Lock**.
 
 ---
 
-## 🏗️ Block Diagram — Seni Bina Sistem
+## 🎥 Presentation & Live Demo Videos
+
+> *Tip: Drag and drop your `.mp4` or `.mov` video files directly beneath each heading while in GitHub's Edit mode. GitHub will automatically convert the upload into an interactive video player.*
+
+### 1. Presentation / Pitch Video
+<!-- Drag and drop your presentation video file on the line below -->
+
+
+### 2. Live System Demo & Chaos Test
+<!-- Drag and drop your live demo & Chaos Test video file on the line below -->
+
+
+---
+
+## 🏗️ Block Diagram — System Architecture
 
 ```mermaid
 flowchart TB
-    subgraph INPUT ["📱 Lapisan Input (I/O Devices)"]
+    subgraph INPUT ["📱 Input Layer (I/O Devices)"]
         M1["Marshal Phone 1\n(QR Camera Scanner)"]
         M2["Marshal Phone 2\n(QR Camera Scanner)"]
         CT["Chaos Test Engine\n(500 Burst IRQs)"]
     end
 
-    subgraph NET ["🌐 Lapisan Rangkaian"]
+    subgraph NET ["🌐 Network Layer"]
         CF["Cloudflare HTTP/2 Tunnel\n(HTTPS Mobile Access)"]
     end
 
@@ -69,7 +69,7 @@ flowchart TB
         STATE["4-State Machine\nSTANDBY | RUNNING | PAUSED | FINISHED"]
     end
 
-    subgraph OUTPUT ["📊 Lapisan Output (UI Dashboard)"]
+    subgraph OUTPUT ["📊 Output Layer (UI Dashboard)"]
         LB["Live Leaderboard\n(Men Open & Women Open)"]
         MON["OS I/O Kernel Monitor\n(Buffer, Dropped, Duplicates)"]
     end
@@ -77,7 +77,7 @@ flowchart TB
     M1 & M2 --> CF --> IRQ
     CT --> IRQ
     IRQ --> DEB
-    DEB -->|Sah| BUF
+    DEB -->|Valid| BUF
     BUF --> MTX --> SPL
     STATE -.-> SPL
     SPL --> LB
