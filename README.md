@@ -1,4 +1,4 @@
-<img width="480" height="363" alt="Screenshot 2026-12-21 204915" src="https://github.com/user-attachments/assets/623c4ded-d410-4131-9710-fb8b06459566" /># 🏃‍♂️ UTHM 1-Hour Endurance Loop 2026 — Real-Time OS Timing & Live Leaderboard
+ /># 🏃‍♂️ UTHM 1-Hour Endurance Loop 2026 — Real-Time OS Timing & Live Leaderboard
 
 ![Course](https://img.shields.io/badge/Course-BNF32303_Operating_System-blue)
 ![Faculty](https://img.shields.io/badge/Faculty-FTK_UTHM-red)
