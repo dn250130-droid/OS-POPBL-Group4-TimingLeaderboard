@@ -30,8 +30,12 @@ During a *1-Hour Endurance Loop* run, dozens of runners can cross the finish mat
 * **The Problem:** *I/O bottlenecks*, *race conditions* (conflicting concurrent updates), accidental duplicate scans, and risk of lost lap records (*dropped packets*).
 * **The OS Solution:** We engineered `RaceOSKernel` to decouple **capturing the scan (I/O Interrupt)** from **calculating splits and updating the leaderboard (Background Spooler)** using a fixed-capacity RAM **Circular Buffer** protected by a **Mutex Lock**.
 
----
----
+## 🌐 Live Demo (Public Web App)
+The system is officially deployed and accessible directly via any web browser (Chrome, Safari, etc.):
+* **Live Leaderboard & OS Monitor:** [https://uthm-endurance-running.onrender.com](https://uthm-endurance-running.onrender.com)
+* **Mobile Marshal QR Scanner:** [https://uthm-endurance-running.onrender.com/?mode=marshal](https://uthm-endurance-running.onrender.com/?mode=marshal)
+
+> *Note: Hosted on Render's free tier (`$0/month`). If the app has been inactive for a while, please allow ~30–50 seconds for the server to wake up on the first load.*
 
 ## 📖 Project Briefing & Overview
 
