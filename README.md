@@ -31,6 +31,27 @@ During a *1-Hour Endurance Loop* run, dozens of runners can cross the finish mat
 * **The OS Solution:** We engineered `RaceOSKernel` to decouple **capturing the scan (I/O Interrupt)** from **calculating splits and updating the leaderboard (Background Spooler)** using a fixed-capacity RAM **Circular Buffer** protected by a **Mutex Lock**.
 
 ---
+---
+
+## 📖 Project Briefing & Overview
+
+### What Is This System?
+**UTHM 1-Hour Endurance Loop 2026 — Real-Time OS Timing & Live Leaderboard** is a lightweight, web-based race timing engine built to simulate core **Operating System (OS) I/O and concurrency mechanisms** in a real-world sporting event. Instead of acting as a standard database app, it runs a custom Python-based timing kernel (`RaceOSKernel`) that safely handles simultaneous QR code scans from multiple mobile devices at the finish line while updating live standings in real time.
+
+### System Objectives & Targets
+* **Eliminate I/O Bottlenecks:** Ensure finish-line marshal devices receive an instant response (`HTTP 200 OK`) when scanning runner bibs, even during heavy peak traffic.
+* **Zero Data Loss (`0` Dropped Packets):** Absorb sudden scan bursts using a fixed-capacity RAM **Circular Buffer** (`collections.deque(maxlen=150)`) so no runner's lap is lost.
+* **Prevent Race Conditions:** Guarantee accurate lap counts and split times across concurrent threads using **Mutex Synchronization** (`threading.Lock()`).
+* **Filter Accidental Double-Scans:** Automatically catch and discard repeated scans of the same bib within a **3.0-second debounce window**.
+* **Real-Time Transparency:** Provide instant, flicker-free leaderboard updates for **Men Open (`MO`)** and **Women Open (`WO`)** divisions alongside a live **OS I/O Kernel Monitor**.
+
+### Who Is It For? (Target Users)
+| User Role | How They Use the System |
+| :--- | :--- |
+| **Race Marshals** | Scan runner QR bibs (`MO-R01`, `WO-R01`, etc.) at the checkpoint using their phones (`/?mode=marshal`). |
+| **Event Organizers / Admins** | Control the race lifecycle (`STANDBY` → `RUNNING` → `PAUSED` → `FINISHED`), generate printable race bibs, and trigger stress tests (`/chaos_test`). |
+| **Runners & Spectators** | View live lap counts, rankings, and division standings on the public dashboard (`/`). |
+| **Lecturers & Evaluators** | Observe real-time OS metrics (buffer usage, mutex locks, dropped packets, and ignored duplicates) during live operation or under a 500-IRQ burst test. |
 
 ## 🎥 Presentation & Live Demo Videos
 
