@@ -1,4 +1,4 @@
-# 🏃‍♂️ UTHM 1-Hour Endurance Loop 2026 — Real-Time OS Timing & Live Leaderboard
+<img width="480" height="363" alt="Screenshot 2026-12-21 204915" src="https://github.com/user-attachments/assets/623c4ded-d410-4131-9710-fb8b06459566" /># 🏃‍♂️ UTHM 1-Hour Endurance Loop 2026 — Real-Time OS Timing & Live Leaderboard
 
 ![Course](https://img.shields.io/badge/Course-BNF32303_Operating_System-blue)
 ![Faculty](https://img.shields.io/badge/Faculty-FTK_UTHM-red)
@@ -40,12 +40,32 @@ During a *1-Hour Endurance Loop* run, dozens of runners can cross the finish mat
 https://github.com/user-attachments/assets/eadbcc01-1fce-4714-8c59-f6654143c357
 
 
-### 1. Presentation / Pitch Video
-<!-- Drag and drop your presentation video file on the line below -->
+---
+
+## 📸 System Interface & Generated QR Samples
+
+### 1. Public Live Leaderboard & OS I/O Kernel Monitor
+> *Memaparkan kedudukan langsung kategori Men Open (MO) & Women Open (WO) bersama statistik Circular Buffer, Mutex, dan Duplicates Ignored.*
+
+<!-- Seret dan lepas scr<img width="892" height="582" alt="Screenshot 2026-12-21 204610" src="https://github.com/user-attachments/assets/8b3c7b74-d205-4ffd-aaa8-264ca0a18977" />
+eenshot dashboard utama di baris bawah ini -->
 
 
-### 2. Live System Demo & Chaos Test
-<!-- Drag and drop your live demo & Chaos Test video file on the line below -->
+### 2. Mobile Marshal QR Scanner Interface
+> *Antara muka ringan (`?mode=marshal`) yang digunakan oleh telefon Marshal di garisan penamat.*
+
+<!-- Seret dan lepas scree<img width="574" height="1169" alt="MARSHAL_INTERFACE" src="https://github.com/user-attachments/assets/b4d03cc4-d04b-412f-a243-85129b7541b5" />
+nshot scanner telefon di baris bawah ini -->
+
+
+### 3. Sample System-Generated Race Bib & QR Code
+> *Contoh kod QR bib pelari yang dijana secara automatik oleh sistem untuk diimbas semasa perlumbaan.*
+
+| Men Open (`MO`) Bib / QR | Women Open (`WO`) Bib / QR |
+| :---: | :---: |
+| <!-- Seret & lepas <img width="487" height="367" alt="Screenshot 2026-12-21 204921" src="https://github.com/user-attachments/assets/1fb178c9-decd-4a90-bf3e-b15b6aa9b6e3" />
+<img width="480" height="363" alt="Screenshot 2026-12-21 204915" src="https://github.com/user-attachments/assets/80b25487-baf0-40a4-8e77-efaa024d2b1f" />
+gambar QR MO di sini --> | <!-- Seret & lepas gambar QR WO di sini --> |
 
 
 ---
