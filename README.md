@@ -53,6 +53,14 @@ During a *1-Hour Endurance Loop* run, dozens of runners can cross the finish mat
 | **Runners & Spectators** | View live lap counts, rankings, and division standings on the public dashboard (`/`). |
 | **Lecturers & Evaluators** | Observe real-time OS metrics (buffer usage, mutex locks, dropped packets, and ignored duplicates) during live operation or under a 500-IRQ burst test. |
 
+### 💡 Plain-Language Analogy (Highway Toll Booth)
+To explain how the OS kernel works without technical jargon, imagine the finish line as a **highway toll booth**:
+* **QR Scan (Hardware Interrupt / IRQ):** A car arriving at the toll plaza.
+* **Circular I/O Buffer (`deque`):** A dedicated holding lane so cars never get blocked outside during rush hour.
+* **Mutex Lock (`threading.Lock`):** The toll barrier ensuring only **one car** updates the counter at a time (no collisions or miscounts).
+* **Debounce Filter (`3.0s`):** Prevents the toll sensor from accidentally charging the exact same car twice.
+* **Background Spooler:** The back-office clerk smoothly tallying receipts into the live scoreboard while the toll lanes keep moving.
+  
 ## 🎥 Presentation & Live Demo Videos
 
 ### 1. Presentation / Pitch Video
