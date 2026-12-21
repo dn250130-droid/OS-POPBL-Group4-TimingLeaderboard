@@ -1,4 +1,4 @@
- /># 🏃‍♂️ UTHM 1-Hour Endurance Loop 2026 — Real-Time OS Timing & Live Leaderboard
+🏃‍♂️ UTHM 1-Hour Endurance Loop 2026 — Real-Time OS Timing & Live Leaderboard
 
 ![Course](https://img.shields.io/badge/Course-BNF32303_Operating_System-blue)
 ![Faculty](https://img.shields.io/badge/Faculty-FTK_UTHM-red)
@@ -63,10 +63,8 @@ nshot scanner telefon di baris bawah ini -->
 
 | Men Open (`MO`) Bib / QR | Women Open (`WO`) Bib / QR |
 | :---: | :---: |
-| <!-- Seret & lepas <img width="487" height="367" alt="Screenshot 2026-12-21 204921" src="https://github.com/user-attachments/assets/1fb178c9-decd-4a90-bf3e-b15b6aa9b6e3" />
-<img width="480" height="363" alt="Screenshot 2026-12-21 204915" src="https://github.com/user-attachments/assets/80b25487-baf0-40a4-8e77-efaa024d2b1f" />
-gambar QR MO di sini --> | <!-- Seret & lepas gambar QR WO di sini --> |
-
+| ![MO-R01](<img width="480" height="363" alt="Screenshot 2026-12-21 204915" src="https://github.com/user-attachments/assets/1e085226-cc7c-46cf-9c34-1c4443be272a" />) | ![WO-R01](<img width="487" height="367" alt="Screenshot 2026-12-21 204921" src="https://github.com/user-attachments/assets/e2771285-38cd-4105-9917-b7d29dca2674" />
+) |
 
 ---
 
