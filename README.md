@@ -60,6 +60,40 @@ To explain how the OS kernel works without technical jargon, imagine the finish 
 * **Mutex Lock (`threading.Lock`):** The toll barrier ensuring only **one car** updates the counter at a time (no collisions or miscounts).
 * **Debounce Filter (`3.0s`):** Prevents the toll sensor from accidentally charging the exact same car twice.
 * **Background Spooler:** The back-office clerk smoothly tallying receipts into the live scoreboard while the toll lanes keep moving.
+
+
+---
+
+## 🧭 How to Use the System (User Guide)
+
+Since the system is currently running locally (not yet publicly deployed), follow this step-by-step workflow to operate the full race simulation:
+
+### 1. Start the System
+* **Windows (One-Click):** Double-click `START_RACE_SYSTEM.bat` to launch the Flask server (`http://127.0.0.1:5000`), open the Cloudflare HTTPS tunnel for mobile phones, and load the dashboard automatically.
+* **Manual (Terminal):** Run `pip install flask` followed by `python src/app.py`, then open `http://127.0.0.1:5000` in your browser.
+
+### 2. Initialize Race Data (Admin / Organizer)
+1. Click **Demo Mode** (or call `/demo_mode`) to instantly populate simulated runners across **Men Open (`MO`)** and **Women Open (`WO`)** divisions—no manual typing needed.
+2. Open the **Race Bib Generator** to view or print sample runner QR codes (e.g., `MO-R01`, `WO-R01`).
+
+### 3. Control the Race Lifecycle
+Use the dashboard controls to transition the `RaceOSKernel` state:
+* **`STANDBY` → `RUNNING`:** Click **Start / Flag-Off** to begin accepting QR scans.
+* **`RUNNING` → `PAUSED`:** Temporarily halt scan intake if needed.
+* **`RUNNING` → `FINISHED`:** Stop the race and lock final standings.
+* **`FINISHED` → `STANDBY`:** Click **System Reset** to clear data for a fresh demo.
+
+### 4. Scan Runner QR Bibs (Marshal Phone)
+1. On a mobile phone, open the generated Cloudflare HTTPS URL followed by **`/?mode=marshal`** (or `http://127.0.0.1:5000/?mode=marshal` on the same machine).
+2. Allow camera access and point the scanner at any runner QR bib (`MO-R01`, `WO-R01`, etc.).
+3. Scans within **3.0 seconds** for the same bib are automatically filtered as **Duplicates Ignored** on the OS monitor.
+
+### 5. Run the Chaos Test (Stress-Testing & Viva Audit)
+1. While the race state is **`RUNNING`**, trigger the **Chaos Test** button (or call `POST /chaos_test`).
+2. Observe the **OS I/O Kernel Monitor** live as **500 simultaneous burst IRQs** enter the queue:
+   * **Circular Buffer** absorbs peak traffic cleanly.
+   * **Dropped Packets** remain at **`0`**.
+   * **Duplicates Ignored** accurately counts the filtered repeat scans (`250`).
   
 ## 🎥 Presentation & Live Demo Videos
 
