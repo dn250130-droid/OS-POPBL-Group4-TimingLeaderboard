@@ -36,6 +36,10 @@ During a *1-Hour Endurance Loop* run, dozens of runners can cross the finish mat
 
 > *Tip: Drag and drop your `.mp4` or `.mov` video files directly beneath each heading while in GitHub's Edit mode. GitHub will automatically convert the upload into an interactive video player.*
 
+
+https://github.com/user-attachments/assets/eadbcc01-1fce-4714-8c59-f6654143c357
+
+
 ### 1. Presentation / Pitch Video
 <!-- Drag and drop your presentation video file on the line below -->
 
