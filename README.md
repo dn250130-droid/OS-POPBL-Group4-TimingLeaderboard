@@ -35,14 +35,16 @@ During a *1-Hour Endurance Loop* run, dozens of runners can cross the finish mat
 ## 🎥 Presentation & Live Demo Videos
 
 ### 1. Presentation / Pitch Video
-PAUTAN_VIDEO_PRESENTATION
 
 https://github.com/user-attachments/assets/83fd81d0-08af-456d-a0b0-1cab2e4b8c78
 
 
 
 ### 2. Live System Demo & Chaos Test
-[*(Drag and drop your live demo video file here)*](https://youtu.be/imHskvDNcjw)
+
+https://github.com/user-attachments/assets/8b0eb3f3-49e8-4df5-8558-eede77782e35
+
+
 
 ---
 
@@ -65,10 +67,7 @@ https://github.com/user-attachments/assets/83fd81d0-08af-456d-a0b0-1cab2e4b8c78
 
 | Men Open (`MO-R01`) Bib / QR | Women Open (`WO-R01`) Bib / QR |
 | :---: | :---: |
-| <img width="320" alt="MO-R01" src="<img width="480" height="363" alt="Screenshot 2026-12-21 204915" src="https://github.com/user-attachments/assets/5bfd5e55-f080-4ff0-b09c-b93309d0e4fe" />
-" /> | <img width="320" alt="WO-R01" src="<img width="487" height="367" alt="Screenshot 2026-12-21 204921" src="https://github.com/user-attachments/assets/4a93b99d-deb3-45c1-8bf1-6b7ef205d8bb" />
-" /> |
-
+| <img width="480" height="363" alt="Screenshot 2026-12-21 204915" src="https://github.com/user-attachments/assets/4d2276bc-e149-4e4d-91e6-00b035a5f8d4" /> | <img width="487" height="367" alt="Screenshot 2026-12-21 204921" src="https://github.com/user-attachments/assets/7422d496-c50a-4468-806c-173c6e386ec2" />|
 ---
 
 ## 🏗️ Block Diagram — System Architecture
